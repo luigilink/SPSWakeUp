@@ -3,6 +3,37 @@
 The format is based on and uses the types of changes according to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+Wiki Documentation in repository - Add:
+
+- wiki\How-it-works.md
+- wiki\Prerequisites.md
+- wiki\Troubleshooting.md
+- wiki\Install-without-Internet.md
+- wiki\Release-Process.md
+- wiki\Legacy-versions.md
+
+### Changed
+
+Wiki Documentation in repository - Rewrite:
+
+- wiki\Home.md
+- wiki\Features.md
+- wiki\Getting-Started.md
+- wiki\Usage.md
+
+### Removed
+
+Wiki Documentation in repository - Replace by wiki\Legacy-versions.md:
+
+- wiki\Getting-Started-Archive.md
+- wiki\Usage-archive.md
+
+([issue #53](https://github.com/luigilink/SPSWakeUp/issues/53))
+
 ## [5.0.0] - 2026-09-01
 
 ### Removed
