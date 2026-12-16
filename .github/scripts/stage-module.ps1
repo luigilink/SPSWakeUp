@@ -14,8 +14,24 @@ param
 # and the root module, because Publish-Module needs the three to carry the published name.
 $ErrorActionPreference = 'Stop'
 
-$source = Join-Path -Path $PSScriptRoot -ChildPath '..\..\src\SPSWakeUp.Common'
+if ($Name -notmatch '^[A-Za-z0-9][A-Za-z0-9._-]*$' -or $Name -match '\.\.') {
+    throw "Invalid module name '$Name': use a single name without path separators."
+}
+
+# Absolute paths, so that the .NET calls and the cmdlets agree whatever the current location
+$source = [System.IO.Path]::GetFullPath((Join-Path -Path $PSScriptRoot -ChildPath '..\..\src\SPSWakeUp.Common'))
+if (-not [System.IO.Path]::IsPathRooted($Destination)) {
+    $Destination = Join-Path -Path (Get-Location -PSProvider FileSystem).ProviderPath -ChildPath $Destination
+}
+$Destination = [System.IO.Path]::GetFullPath($Destination)
 $target = Join-Path -Path $Destination -ChildPath $Name
+
+$separator = [System.IO.Path]::DirectorySeparatorChar
+$sourcePrefix = $source.TrimEnd($separator) + $separator
+$targetPrefix = $target.TrimEnd($separator) + $separator
+if ($sourcePrefix.StartsWith($targetPrefix, [System.StringComparison]::OrdinalIgnoreCase) -or $targetPrefix.StartsWith($sourcePrefix, [System.StringComparison]::OrdinalIgnoreCase)) {
+    throw "The staging folder '$target' must not be, contain or be inside the source module '$source'."
+}
 
 if (Test-Path -Path $target) {
     Remove-Item -Path $target -Recurse -Force

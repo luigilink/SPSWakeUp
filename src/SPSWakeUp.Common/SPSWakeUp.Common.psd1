@@ -40,6 +40,7 @@
 
     PrivateData = @{
         PSData = @{
+            Prerelease   = 'preview'
             Tags         = @('SharePoint', 'SharePointServer', 'WarmUp', 'IIS', 'Automation')
             LicenseUri   = 'https://github.com/luigilink/SPSWakeUp/blob/main/LICENSE'
             ProjectUri   = 'https://github.com/luigilink/SPSWakeUp'

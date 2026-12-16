@@ -89,6 +89,26 @@ Describe 'stage-module.ps1' {
         (Import-PowerShellDataFile -Path (Join-Path $staged 'SPSWakeUp-Module.psd1')).RootModule | Should -Be 'SPSWakeUp-Module.psm1'
     }
 
+    It 'rejects a name outside the staging folder' {
+        { & $stageScript -Destination (Join-Path $TestDrive 'stage2') -Name '..\keep' } | Should -Throw '*Invalid module name*'
+    }
+
+    It 'does not delete the source module' {
+        { & $stageScript -Destination (Join-Path $repoRoot 'src') -Name 'SPSWakeUp.Common' } | Should -Throw '*must not be*'
+        Join-Path $repoRoot 'src\SPSWakeUp.Common\SPSWakeUp.Common.psd1' | Should -Exist
+    }
+
+    It 'accepts a relative destination' {
+        Push-Location -Path $TestDrive
+        try {
+            $relative = & $stageScript -Destination 'rel'
+        }
+        finally {
+            Pop-Location
+        }
+        Join-Path $TestDrive 'rel\SPSWakeUp-Module\SPSWakeUp-Module.psd1' | Should -Exist
+    }
+
     It 'imports with the version and the functions of the source module' {
         $module = Import-Module -Name (Join-Path $staged 'SPSWakeUp-Module.psd1') -Force -PassThru
         $module.Version.ToString() | Should -Be $sourceManifest.ModuleVersion

@@ -85,8 +85,8 @@ The source module is `SPSWakeUp.Common`. It is published as `SPSWakeUp-Module`, 
 4. Tag from `main`. The tag is `module-v` followed by `ModuleVersion`, then `-` and the `Prerelease` label if there is one.
 
 ```bash
-git tag module-v1.0.0
-git push origin module-v1.0.0
+git tag module-v1.0.0-preview
+git push origin module-v1.0.0-preview
 ```
 
 The `release-module.yml` workflow runs. It:
