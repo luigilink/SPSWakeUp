@@ -24,6 +24,10 @@ Offline documentation ([issue #52](https://github.com/luigilink/SPSWakeUp/issues
 - `.github\workflows\docs.yml`: builds and checks the offline documentation on pull requests
 - `release.yml`: builds and checks the offline documentation before creating the ZIP
 
+Security policy ([issue #66](https://github.com/luigilink/SPSWakeUp/issues/66)):
+
+- `SECURITY.md`: supported versions and private reporting through GitHub Security Advisories
+
 Repository configuration ([issue #62](https://github.com/luigilink/SPSWakeUp/issues/62)):
 
 - `.editorconfig`: UTF-8, LF, and BOM + CRLF for `.ps1`, `.psm1` and `.psd1`
