@@ -17,6 +17,16 @@ Module `SPSWakeUp.Common` ([issue #71](https://github.com/luigilink/SPSWakeUp/is
 - `pester.yml`: runs on `src\**` changes and analyzes `src\` with PSScriptAnalyzer
 - The scripts in `scripts\` are not changed yet
 
+Build script ([issue #72](https://github.com/luigilink/SPSWakeUp/issues/72)):
+
+- `build.ps1`: generates `SPSWakeUP.ps1` and `SPSWakeUp-pwsh.ps1` in `dist\` from the module and the templates in `src\Scripts`
+- `build.psd1`: explicit list of the functions embedded in each script. The build fails if a script calls a module function missing from the list
+- The version is read from the module manifest and written in the PSScriptInfo block, the help and `$spsWakeupVersion`
+- `tests\SPSWakeUp.Build.Tests.ps1`: tests of the generated scripts (encoding, version, embedded functions, missing function)
+- `dist\` is ignored by git
+- `-WhatIf` is honored for the power plan and for `Install-SPSWakeUP` in `SPSWakeUP.ps1`
+- `SPSWakeUp-pwsh.ps1` checks the Admin URLs before disabling the proxy settings and ignores invalid host names of the JSON file
+
 ## [5.1.0] - 2026-12-16
 
 ### Added
