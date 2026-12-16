@@ -1,6 +1,6 @@
 # This is the SPSWakeUp CI Release Module workflow: the module, from a module-v* tag push.
 # The scripts have their own workflow, see release-script.yml.
-# A manual run (workflow_dispatch) stages the module and runs Publish-Module with -WhatIf.
+# A manual run (workflow_dispatch) stages and validates the module without publishing it.
 
 name: SPSWakeUp CI Release Module
 
@@ -46,13 +46,26 @@ jobs:
           prerelease: ${{ steps.check_tag.outputs.prerelease == 'true' }}
           body_path: RELEASE-NOTES-MODULE.md
           files: LICENSE
-      # Publish the module to PSGallery, -WhatIf on a manual run
-      - name: Publish to PowerShell Gallery
-        env:
-          PSGALLERYKEY: ${{ secrets.PSGALLERYKEY }}
-          WHATIF: ${{ github.event_name != 'push' }}
+      # Dry run: the staged module is valid and its version is not on the gallery yet
+      # (Publish-Module -WhatIf cannot be used, it fails while building the package)
+      - name: Validate the staged module
+        if: github.event_name != 'push'
         run: |
           $path = Join-Path $env:RUNNER_TEMP 'module/SPSWakeUp-Module'
-          $whatIf = $env:WHATIF -eq 'true'
-          Publish-Module -Path $path -NuGetApiKey $env:PSGALLERYKEY -Repository PSGallery -Force -Verbose -WhatIf:$whatIf
+          $manifest = Test-ModuleManifest -Path (Join-Path $path 'SPSWakeUp-Module.psd1')
+          $prerelease = $manifest.PrivateData.PSData.Prerelease
+          $label = if ($prerelease) { "$($manifest.Version)-$prerelease" } else { "$($manifest.Version)" }
+          "Module $($manifest.Name) $label, $($manifest.ExportedFunctions.Count) exported functions."
+          $found = Find-Module -Name $manifest.Name -Repository PSGallery -AllVersions -AllowPrerelease -ErrorAction SilentlyContinue
+          "On the gallery: $(if ($found) { ($found.Version -join ', ') } else { 'not published yet' })"
+          if ($found.Version -contains $label) { throw "Version $label is already on the PowerShell Gallery." }
+        shell: pwsh
+      # Publish the module to PSGallery
+      - name: Publish to PowerShell Gallery
+        if: github.event_name == 'push'
+        env:
+          PSGALLERYKEY: ${{ secrets.PSGALLERYKEY }}
+        run: |
+          $path = Join-Path $env:RUNNER_TEMP 'module/SPSWakeUp-Module'
+          Publish-Module -Path $path -NuGetApiKey $env:PSGALLERYKEY -Repository PSGallery -Force -Verbose
         shell: pwsh

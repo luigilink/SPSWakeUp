@@ -96,7 +96,13 @@ The `release-module.yml` workflow runs. It:
 3. Publishes a GitHub release with `RELEASE-NOTES-MODULE.md` as the body, flagged as a pre-release when the manifest has a `Prerelease` label.
 4. Publishes the module to the PowerShell Gallery with `Publish-Module`.
 
-To test without publishing, run the workflow by hand from the **Actions** tab (**Run workflow**). It stages the module and runs `Publish-Module -WhatIf`.
+To test without publishing, run the workflow by hand from the **Actions** tab (**Run workflow**). It stages the module, validates the manifest and checks that the version is not on the gallery yet. `Publish-Module -WhatIf` is not used, because it fails while building the package.
+
+The API key (`PSGALLERYKEY`) must be allowed to publish a new package ID: when it is scoped by pattern, the pattern must match `SPSWakeUp-Module`.
+
+### Downloads
+
+To decide later which channel to keep, compare the download counts of the two channels on the gallery pages: <https://www.powershellgallery.com/packages/SPSWakeUP> and <https://www.powershellgallery.com/packages/SPSWakeUp-Module>.
 
 ## Wiki
 
