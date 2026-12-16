@@ -1134,6 +1134,7 @@ function Add-SPSBackConnectionHostName {
     }
 }
 function Remove-SPSDisableLoopbackCheck {
+    [CmdletBinding(SupportsShouldProcess)]
     param
     (
         [Parameter()]
@@ -1150,12 +1151,15 @@ function Remove-SPSDisableLoopbackCheck {
             Write-Warning -Message "DisableLoopbackCheck is kept: $($missingNames -join ', ') not found in BackConnectionHostNames."
         }
         else {
-            Write-Output 'Removing DisableLoopbackCheck...'
-            Remove-ItemProperty -Path $lsaPath -Name 'DisableLoopbackCheck' -Force
+            if ($PSCmdlet.ShouldProcess('DisableLoopbackCheck', 'Remove registry value')) {
+                Write-Output 'Removing DisableLoopbackCheck...'
+                Remove-ItemProperty -Path $lsaPath -Name 'DisableLoopbackCheck' -Force
+            }
         }
     }
 }
 function Set-SPSLoopbackCheck {
+    [CmdletBinding(SupportsShouldProcess)]
     param
     (
         [Parameter(Mandatory = $true)]
@@ -1173,6 +1177,9 @@ function Set-SPSLoopbackCheck {
     )
 
     try {
+        if (-not $PSCmdlet.ShouldProcess('Loopback check', "Configure with $Mode")) {
+            return
+        }
         if ($Mode -eq 'DisableLoopbackCheck') {
             Disable-LoopbackCheck
         }
