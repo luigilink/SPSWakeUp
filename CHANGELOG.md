@@ -5,6 +5,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+Module `SPSWakeUp.Common` ([issue #71](https://github.com/luigilink/SPSWakeUp/issues/71)):
+
+- `src\SPSWakeUp.Common`: the functions of `SPSWakeUP.ps1` and `SPSWakeUp-pwsh.ps1` as a PowerShell module (one function per file, `Public` and `Private`)
+- The duplicated functions of the two scripts are merged (`Add-SPSWakeUpEvent` uses the .NET event log API, `Disable-IEFirstRun` checks that the registry key exists)
+- `Reset-SPSUrlDiscoveryState`, `Test-SPSUrlDiscoveryFailed` and `Get-SPSHostEntry` replace the script variables `$script:SPSUrlDiscoveryFailed` and `$hostEntries`
+- `tests\SPSWakeUp.Common.Tests.ps1`: tests of the module manifest, the exported functions and the discovery state
+- `pester.yml`: runs on `src\**` changes and analyzes `src\` with PSScriptAnalyzer
+- The scripts in `scripts\` are not changed yet
+
 ## [5.1.0] - 2026-12-16
 
 ### Added
