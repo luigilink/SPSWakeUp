@@ -8,6 +8,7 @@
 - [⚙️ How it works](How-it-works)
 - [🩺 Troubleshooting](Troubleshooting)
 - [📦 Install without Internet](Install-without-Internet)
+- [🧩 Repository and Build](Repository-and-Build)
 - [🚢 Release Process](Release-Process)
 - [🕰 Legacy versions](Legacy-versions)
 

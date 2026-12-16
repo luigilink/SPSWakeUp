@@ -44,6 +44,7 @@ See [How it works](How-it-works) for the details.
 - [Usage](Usage): parameters and examples
 - [Troubleshooting](Troubleshooting): logs, event log, usual errors
 - [Install without Internet access](Install-without-Internet): offline servers
+- [Repository and Build](Repository-and-Build): layout, build, script or module
 - [Release Process](Release-Process): how a version is published
 - [Legacy versions](Legacy-versions): 3.x and 4.x
 
