@@ -79,7 +79,7 @@ Describe 'Clear-SPSLog' {
 
         $output = Clear-SPSLog -path $logPath -days 30 -InformationAction SilentlyContinue 6>&1
         $output | Should -BeOfType System.Management.Automation.InformationRecord
-        $output.MessageData | Should -Contain "Deleting file $oldLog ..."
+        @($output.MessageData -match 'Deleting file .*old\.log \.\.\.').Count | Should -Be 1
     }
 }
 
