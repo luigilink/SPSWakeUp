@@ -17,6 +17,13 @@ Wiki Documentation in repository - Add:
 - wiki\Legacy-versions.md
 - wiki\_Sidebar.md: navigation sidebar for the GitHub wiki (issue [#54](https://github.com/luigilink/SPSWakeUp/issues/54))
 
+Offline documentation ([issue #52](https://github.com/luigilink/SPSWakeUp/issues/52)):
+
+- `README.html` and `docs\` are generated from the wiki with pandoc and added to the release ZIP
+- `.github\scripts\build-offline-docs.sh` and `check-offline-docs.py`, and the assets in `.github\offline-docs\`
+- `.github\workflows\docs.yml`: builds and checks the offline documentation on pull requests
+- `release.yml`: builds and checks the offline documentation before creating the ZIP
+
 ### Changed
 
 Wiki Documentation in repository - Rewrite:
@@ -39,6 +46,8 @@ Wiki Documentation in repository - Replace by wiki\Legacy-versions.md:
 - wiki\Usage-archive.md
 
 ([issue #53](https://github.com/luigilink/SPSWakeUp/issues/53))
+
+`scripts\SPSWakeUP_README.md` - Replaced by the generated `README.html` ([issue #52](https://github.com/luigilink/SPSWakeUp/issues/52))
 
 ## [5.0.0] - 2026-09-01
 

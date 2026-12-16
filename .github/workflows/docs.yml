@@ -1,0 +1,47 @@
+# This is the SPSWakeUp CI Docs workflow: builds and checks the offline documentation, and the package that holds it, on pull requests.
+
+name: SPSWakeUp CI Docs
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'wiki/**'
+      - '.github/offline-docs/**'
+      - '.github/scripts/*-offline-docs.*'
+      - '.github/workflows/docs.yml'
+      - '.github/workflows/release.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  offline-docs:
+    name: Build offline documentation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Install pandoc
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pandoc
+
+      - name: Build offline documentation
+        run: .github/scripts/build-offline-docs.sh scripts "${{ github.sha }}"
+
+      - name: Check links and network dependencies
+        run: python3 .github/scripts/check-offline-docs.py scripts wiki
+
+      # Same ZIP as release.yml, not published
+      - name: Create ZIP file of scripts contents
+        run: ( cd scripts && zip -r "../SPSWakeUp-docs-check.zip" . )
+
+      - name: Check the content of the ZIP file
+        run: |
+          unzip -Z1 SPSWakeUp-docs-check.zip > content.txt
+          for file in README.html docs/index.html SPSWakeUP.ps1 SPSWakeUp-pwsh.ps1; do
+            grep -Fxq "$file" content.txt || { echo "::error::$file is missing from the ZIP file"; exit 1; }
+          done
