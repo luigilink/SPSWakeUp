@@ -1,6 +1,6 @@
 # Copilot instructions for SPSWakeUp
 
-SPSWakeUp is a PowerShell script that warms up SharePoint on-premises servers. It runs with elevated rights, from a scheduled task, and changes the HOSTS file, the registry and the scheduled task of the server. `SPSWakeUP.ps1` runs in Windows PowerShell 5.1 and starts `SPSWakeUp-pwsh.ps1`, a PowerShell 7 worker. When you review a pull request, look for correctness and safety first.
+SPSWakeUp is a PowerShell script that warms up SharePoint on-premises servers. It runs with elevated rights, from a scheduled task, and changes the HOSTS file, the registry and the scheduled task of the server. `SPSWakeUP.ps1` runs in Windows PowerShell 5.1 and starts `SPSWakeUp-pwsh.ps1`, a PowerShell 7 worker. The code lives in the module `src/SPSWakeUp.Common`; `build.ps1` generates the two scripts in `dist/` (not committed) from the templates in `src/Scripts`. When you review a pull request, look for correctness and safety first.
 
 ## What to check, in this order
 
@@ -13,6 +13,7 @@ SPSWakeUp is a PowerShell script that warms up SharePoint on-premises servers. I
 ## Rules of the repository
 
 - No customer, server or account data in code, tests or documentation. Fixtures use `contoso`.
+- Do not edit generated scripts. A function called by a script must be in its list in `build.psd1`.
 - Documentation is in English and lives in `wiki/`. Code comments are kept short.
 
 ## Do not comment on

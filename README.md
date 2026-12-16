@@ -25,5 +25,6 @@ Compatible with **SharePoint Server Subscription Edition**.
 - ✅ [Prerequisites](https://github.com/luigilink/SPSWakeUp/wiki/Prerequisites)
 - 📖 [Usage](https://github.com/luigilink/SPSWakeUp/wiki/Usage)
 - 🩺 [Troubleshooting](https://github.com/luigilink/SPSWakeUp/wiki/Troubleshooting)
+- 🧩 [Repository and Build](https://github.com/luigilink/SPSWakeUp/wiki/Repository-and-Build)
 - 📝 [Changelog](CHANGELOG.md)
 - 🤝 [Contributing](.github/CONTRIBUTING.md)

@@ -47,6 +47,11 @@ Release channels ([issue #75](https://github.com/luigilink/SPSWakeUp/issues/75))
 - Separate versions: the scripts stay on 5.x (`ScriptVersion` in `build.psd1`), the module starts at `1.0.0` with the `preview` label (`ModuleVersion` and `Prerelease` in the manifest)
 - `RELEASE-NOTES-MODULE.md`: release notes of the module
 
+Documentation ([issue #77](https://github.com/luigilink/SPSWakeUp/issues/77)):
+
+- `wiki\Repository-and-Build.md`: layout of the repository, the build, how to choose between the scripts and the module, and how to validate a change. Linked from the sidebar, `Home.md` and `README.md`
+- `.github\copilot-instructions.md` and `CONTRIBUTING.md`: source in `src\`, generated scripts, functions list in `build.psd1`
+
 Module publication ([issue #76](https://github.com/luigilink/SPSWakeUp/issues/76)):
 
 - `release-module.yml`: the manual run no longer uses `Publish-Module -WhatIf`, which fails while building the package. It validates the staged manifest and fails when the version is already on the gallery
