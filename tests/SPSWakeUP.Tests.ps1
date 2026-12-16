@@ -220,6 +220,10 @@ Describe 'Test-SPSServerHostName Function' {
             Test-SPSServerHostName -HostName 'sp01:5555' -ServerName 'SP01' | Should -BeTrue
         }
 
+        It 'Should match the short name of a server registered by FQDN' {
+            Test-SPSServerHostName -HostName 'SP01' -ServerName 'SP01.contoso.com' | Should -BeTrue
+        }
+
         It 'Should not match an alias starting with the server name' {
             Test-SPSServerHostName -HostName 'sp01-alias.contoso.com' -ServerName 'SP01' | Should -BeFalse
         }
@@ -281,6 +285,11 @@ Describe 'BackConnectionHostNames Functions' {
             Mock -CommandName Add-SPSBackConnectionHostName -MockWith { }
             Mock -CommandName Remove-SPSDisableLoopbackCheck -MockWith { }
             Mock -CommandName Get-ItemProperty -MockWith { [PSCustomObject]@{ DisableLoopbackCheck = 0 } }
+        }
+
+        It 'Should not change the registry with -WhatIf' {
+            Set-SPSLoopbackCheck -Mode 'BackConnectionHostNames' -HostName 'a.contoso.com' -WhatIf
+            Should -Invoke -CommandName Add-SPSBackConnectionHostName -Times 0 -Exactly
         }
 
         It 'Should only disable the loopback check with the DisableLoopbackCheck mode' {

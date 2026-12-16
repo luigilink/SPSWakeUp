@@ -82,7 +82,7 @@ With `BackConnectionHostNames`:
 - The name of the server and its FQDN are skipped. Central Administration is often `http://<server name>:5555`.
 - Only the missing names are added. The existing ones are kept.
 - When names are added, a warning is written to the console and to the event log. Microsoft documents a restart of the `IISAdmin` service (KB896861) or of the server (KB926642) after the change. The script does not restart anything.
-- If `DisableLoopbackCheck` is already set to 1, the script writes a warning and leaves it. With `-RemoveDisableLoopbackCheck $true`, the value is removed only when all the names are in `BackConnectionHostNames`.
+- If `DisableLoopbackCheck` is already set to 1, the script writes a warning and leaves it. With `-RemoveDisableLoopbackCheck $true`, the value is removed only when all the names are in `BackConnectionHostNames`. It is kept when the URL discovery failed, and with `-Action AdminSitesOnly`. Use `-WhatIf` to preview the change.
 
 ## Scheduled task
 

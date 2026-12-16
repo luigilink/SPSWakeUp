@@ -69,7 +69,15 @@ The file `SPSWakeUP_script_<yyyy-MM-dd_H-mm>.log` is created in the script folde
 .\SPSWakeUP.ps1 -RemoveDisableLoopbackCheck $true
 ```
 
-The value is removed only when all the host names are in `BackConnectionHostNames`.
+The value is removed only when all the host names are in `BackConnectionHostNames`. It is kept when the URL discovery failed, and with `-Action AdminSitesOnly`.
+
+### Preview the loopback change
+
+```powershell
+.\SPSWakeUP.ps1 -RemoveDisableLoopbackCheck $true -WhatIf
+```
+
+The registry changes are listed but not applied, and the warm-up is skipped.
 
 The scheduled task runs the script without parameter. To use these parameters in the task, add them to the arguments of its action.
 

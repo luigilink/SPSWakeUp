@@ -27,7 +27,8 @@ Offline documentation ([issue #52](https://github.com/luigilink/SPSWakeUp/issues
 SPSWakeUP.ps1 ([issue #51](https://github.com/luigilink/SPSWakeUp/issues/51)):
 
 - `-LoopbackMode` parameter: `BackConnectionHostNames` (default) or `DisableLoopbackCheck` (previous behavior)
-- `-RemoveDisableLoopbackCheck` parameter: removes `DisableLoopbackCheck` once all the host names are in `BackConnectionHostNames`
+- `-RemoveDisableLoopbackCheck` parameter: removes `DisableLoopbackCheck` once all the host names are in `BackConnectionHostNames` (kept when the URL discovery failed)
+- `-WhatIf` support on the script, to preview the loopback registry changes
 - `Get-SPSHostName`, `Test-SPSServerHostName`, `Get-SPSBackConnectionHostName`, `Add-SPSBackConnectionHostName`, `Remove-SPSDisableLoopbackCheck` and `Set-SPSLoopbackCheck` functions
 
 ### Changed
