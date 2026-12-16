@@ -155,6 +155,8 @@ if ($Transcript) {
 
 #region SPSWakeUp.Common
 Import-Module -Name (Join-Path -Path (Split-Path -Path $PSScriptRoot -Parent) -ChildPath 'SPSWakeUp.Common\SPSWakeUp.Common.psd1') -Force
+# A module does not see the preference variables of the script: pass the value on
+& (Get-Module -Name SPSWakeUp.Common) { param($Preference) Set-Variable -Name InformationPreference -Value $Preference -Scope 1 } $InformationPreference
 #endregion
 
 #region initialize SharePoint Context
