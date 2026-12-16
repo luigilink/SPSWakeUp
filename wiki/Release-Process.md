@@ -58,9 +58,10 @@ git push origin vX.Y.Z
 
 The `release.yml` workflow runs. It:
 
-1. Packages the content of `scripts/` in `SPSWakeUp-vX.Y.Z.zip`.
-2. Publishes a GitHub release with `RELEASE-NOTES.md` as the body, and attaches the ZIP and `LICENSE`.
-3. Publishes `SPSWakeUP.ps1` and `SPSWakeUp-pwsh.ps1` to the PowerShell Gallery with `Publish-Script`.
+1. Builds the offline documentation from `wiki/` with pandoc (`README.html` and `docs/` in `scripts/`) and checks its links.
+2. Packages the content of `scripts/` in `SPSWakeUp-vX.Y.Z.zip`.
+3. Publishes a GitHub release with `RELEASE-NOTES.md` as the body, and attaches the ZIP and `LICENSE`.
+4. Publishes `SPSWakeUP.ps1` and `SPSWakeUp-pwsh.ps1` to the PowerShell Gallery with `Publish-Script`.
 
 ### 7. Verify
 

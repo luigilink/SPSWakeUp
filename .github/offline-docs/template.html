@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>$pagetitle$ - SPSWakeUp</title>
+$for(css)$
+<link rel="stylesheet" href="$css$">
+$endfor$
+$if(highlighting-css)$
+<style>
+$highlighting-css$
+</style>
+$endif$
+</head>
+<body>
+$if(include-before)$
+<nav id="sidebar">
+$for(include-before)$
+$include-before$
+$endfor$
+</nav>
+$endif$
+<main>
+$body$
+<footer>
+SPSWakeUp $version$ &mdash; offline documentation generated from the <code>wiki/</code> folder of the repository.
+Links that start with <code>https://</code> need Internet access.
+</footer>
+</main>
+</body>
+</html>

@@ -10,7 +10,7 @@ For SharePoint servers that cannot reach the Internet or the PowerShell Gallery.
 
 ## Steps
 
-1. Copy the ZIP to the server and extract it in a local folder, for example `E:\SCRIPT\SPSWakeUp\`. The folder must hold `SPSWakeUP.ps1` and `SPSWakeUp-pwsh.ps1`.
+1. Copy the ZIP to the server and extract it in a local folder, for example `E:\SCRIPT\SPSWakeUp\`. The folder must hold `SPSWakeUP.ps1` and `SPSWakeUp-pwsh.ps1`. The ZIP also holds this documentation: open `README.html` in a browser to read it offline.
 2. If Windows blocks the files downloaded from the Internet, unblock them:
 
    ```powershell
@@ -28,7 +28,7 @@ For SharePoint servers that cannot reach the Internet or the PowerShell Gallery.
 
 ## Update
 
-Replace the two scripts in the same folder. The task keeps the same path, so you do not need to install it again.
+Replace the two scripts in the same folder. The task keeps the same path, so you do not need to install it again. Replace `README.html` and the `docs\` folder as well, to keep the offline documentation in line with the version.
 
 ## Remove
 
