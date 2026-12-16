@@ -28,7 +28,11 @@
                     -not [string]::IsNullOrWhiteSpace($_) -and -not (Test-SPSServerHostName -HostName $_)
                 } | Sort-Object -Unique)
             Add-SPSBackConnectionHostName -HostName $backConnectionNames
-            if ($RemoveDisableLoopbackCheck) {
+            $hasDiscoveredHost = @($HostName | Where-Object { -not [string]::IsNullOrWhiteSpace($_) }).Count -gt 0
+            if ($RemoveDisableLoopbackCheck -and (-not $hasDiscoveredHost -or (Test-SPSUrlDiscoveryFailed))) {
+                Write-Warning -Message 'DisableLoopbackCheck is not removed: no host was discovered or the URL discovery failed.'
+            }
+            elseif ($RemoveDisableLoopbackCheck) {
                 Remove-SPSDisableLoopbackCheck -HostName $backConnectionNames
             }
             elseif ((Get-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Lsa').DisableLoopbackCheck -eq 1) {

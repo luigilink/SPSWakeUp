@@ -1,4 +1,10 @@
 ﻿function Invoke-SPSAdminSite {
+    [CmdletBinding(SupportsShouldProcess)]
+    param ()
+
+    if (-not $PSCmdlet.ShouldProcess('Central Administration pages', 'Warm up')) {
+        return
+    }
     # Disable IE First Run
     Disable-IEFirstRun
     # Get Central Administration Service Instance

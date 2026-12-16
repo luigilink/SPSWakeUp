@@ -53,3 +53,41 @@ Describe 'URL discovery state' {
         }
     }
 }
+
+Describe 'Safe defaults' {
+    It 'Supports -WhatIf on <Name>' -ForEach @(
+        @{ Name = 'Disable-IEFirstRun' }
+        @{ Name = 'Invoke-SPSAdminSite' }
+        @{ Name = 'Invoke-SPSAllSite' }
+    ) {
+        (Get-Command -Name $Name).Parameters.ContainsKey('WhatIf') | Should -BeTrue
+    }
+
+    It 'Requires a backup file to back up or restore the proxy settings' -ForEach @(
+        @{ Action = 'Backup' }
+        @{ Action = 'Restore' }
+    ) {
+        { Set-SPSProxySetting -Action $Action -ErrorAction Stop } | Should -Throw '*BackupFile*'
+    }
+
+    It 'Does not remove DisableLoopbackCheck when no host was discovered' {
+        InModuleScope SPSWakeUp.Common {
+            Mock Add-SPSBackConnectionHostName {}
+            Mock Remove-SPSDisableLoopbackCheck {}
+            Set-SPSLoopbackCheck -Mode BackConnectionHostNames -HostName @() -RemoveDisableLoopbackCheck $true -WarningAction SilentlyContinue
+            Should -Invoke Remove-SPSDisableLoopbackCheck -Times 0
+        }
+    }
+
+    It 'Does not remove DisableLoopbackCheck when the URL discovery failed' {
+        InModuleScope SPSWakeUp.Common {
+            Mock Add-SPSBackConnectionHostName {}
+            Mock Remove-SPSDisableLoopbackCheck {}
+            Mock Test-SPSServerHostName { $false }
+            $script:SPSUrlDiscoveryFailed = $true
+            Set-SPSLoopbackCheck -Mode BackConnectionHostNames -HostName 'portal.contoso.com' -RemoveDisableLoopbackCheck $true -WarningAction SilentlyContinue
+            Should -Invoke Remove-SPSDisableLoopbackCheck -Times 0
+            $script:SPSUrlDiscoveryFailed = $false
+        }
+    }
+}

@@ -24,13 +24,15 @@
     $currentUser = ([Security.Principal.WindowsIdentity]::GetCurrent()).Name
 
     try {
-        if (-not [System.Diagnostics.EventLog]::SourceExists($Source)) {
-            if (-not [System.Diagnostics.EventLog]::Exists($LogName)) {
-                [System.Diagnostics.EventLog]::CreateEventSource($Source, $LogName)
+        if ([System.Diagnostics.EventLog]::SourceExists($Source)) {
+            $sourceLogName = [System.Diagnostics.EventLog]::LogNameFromSourceName($Source, '.')
+            if ($LogName -ne $sourceLogName) {
+                Write-Verbose -Message "[ERROR] Specified source {$Source} already exists on log {$sourceLogName}"
+                return
             }
-            else {
-                [System.Diagnostics.EventLog]::CreateEventSource($Source, $LogName)
-            }
+        }
+        else {
+            [System.Diagnostics.EventLog]::CreateEventSource($Source, $LogName)
         }
         $headerMessage = @"
 SPSWakeUp Script Version: $script:spsWakeupVersion

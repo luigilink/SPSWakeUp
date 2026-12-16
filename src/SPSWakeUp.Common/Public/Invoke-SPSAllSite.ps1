@@ -1,4 +1,10 @@
 ﻿function Invoke-SPSAllSite {
+    [CmdletBinding(SupportsShouldProcess)]
+    param ()
+
+    if (-not $PSCmdlet.ShouldProcess('All site collections', 'Warm up')) {
+        return
+    }
     # Initialize variables
     $DateStarted = Get-Date
     $script:SPSHostEntries = New-Object -TypeName System.Collections.Generic.List[string]

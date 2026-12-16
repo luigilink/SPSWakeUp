@@ -11,6 +11,11 @@
         $BackupFile
     )
 
+    if ($Action -in 'Backup', 'Restore' -and [string]::IsNullOrWhiteSpace($BackupFile)) {
+        Write-Error -Message "The BackupFile parameter is required for the $Action action."
+        return
+    }
+
     $regPath = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings'
 
     switch ($Action) {
