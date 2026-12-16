@@ -1,5 +1,5 @@
 ﻿<#PSScriptInfo
-    .VERSION 5.0.0
+    .VERSION 5.1.0
 
     .GUID 1fc873b1-5854-46cb-8632-29cee879bb55
 
@@ -85,7 +85,7 @@
                 bed428 (Brian D.)
 
     Date:		September 01, 2026
-    Version:	5.0.0
+    Version:	5.1.0
     Licence:	MIT License
 
     .LINK
@@ -120,7 +120,7 @@ param
 
 #region Initialization
 # Define variables
-$spsWakeupVersion = '5.0.0'
+$spsWakeupVersion = '5.1.0'
 $currentUser = ([Security.Principal.WindowsIdentity]::GetCurrent()).Name
 
 # Clear the host console

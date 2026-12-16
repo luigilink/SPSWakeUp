@@ -1,6 +1,6 @@
 ﻿#Requires -Version 7.0
 <#PSScriptInfo
-    .VERSION 5.0.0
+    .VERSION 5.1.0
 
     .GUID 3cd095b3-7b4e-5a2f-ad8e-4f6a2b9c1d5e
 
@@ -61,7 +61,7 @@
     Authors:    luigilink (Jean-Cyril DROUHIN)
 
     Date:       September 01, 2026
-    Version:    5.0.0
+    Version:    5.1.0
     Licence:    MIT License
 
     .LINK
@@ -85,7 +85,7 @@ param
 )
 
 #region Initialization
-$spsWakeupVersion = '5.0.0'
+$spsWakeupVersion = '5.1.0'
 $currentUser = ([Security.Principal.WindowsIdentity]::GetCurrent()).Name
 
 Clear-Host
