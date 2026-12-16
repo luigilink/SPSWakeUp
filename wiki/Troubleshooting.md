@@ -47,7 +47,7 @@ It appears when the task runs and SQL Server cannot authenticate the account wit
 ## 401 Unauthorized on the sites
 
 - The account of the task has no read access. Install again, or add the `SPSWakeUP Account` policy by hand.
-- The loopback check is active. SPSWakeUp sets it at each run. A Group Policy may reset it.
+- The loopback check is active and the host name is not in `BackConnectionHostNames`. SPSWakeUp adds it at each run. If the value was just added, restart the `IISAdmin` service or the server. A Group Policy may reset the value. See [How it works](How-it-works#loopback-check).
 - The host name is not in the HOSTS file. Only the ports 80 and 443 are supported. A web application on another port is not added to the file and a warning is written.
 
 ## Nothing is warmed up with SSL offloading

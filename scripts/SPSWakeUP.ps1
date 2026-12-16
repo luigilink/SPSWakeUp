@@ -58,11 +58,25 @@
     Use the boolean Transcript parameter if you want to start Transcrit PowerShell Feature.
     PS D:\> E:\SCRIPT\SPSWakeUP.ps1 -Transcript:$True
 
+    .PARAMETER LoopbackMode
+    Use the LoopbackMode parameter to choose how the loopback check is handled.
+    BackConnectionHostNames (default) adds only the host names used by the warm-up in BackConnectionHostNames.
+    DisableLoopbackCheck sets DisableLoopbackCheck to 1 (previous behavior).
+    PS D:\> E:\SCRIPT\SPSWakeUP.ps1 -LoopbackMode DisableLoopbackCheck
+
+    .PARAMETER RemoveDisableLoopbackCheck
+    Use the boolean RemoveDisableLoopbackCheck parameter to remove DisableLoopbackCheck once all the
+    host names are present in BackConnectionHostNames. Ignored with LoopbackMode DisableLoopbackCheck
+    and with Action AdminSitesOnly.
+    PS D:\> E:\SCRIPT\SPSWakeUP.ps1 -RemoveDisableLoopbackCheck $true
+
     .EXAMPLE
     SPSWakeUP.ps1 -Action Install -InstallAccount (Get-Credential)
     SPSWakeUP.ps1 -Action Uninstall
     SPSWakeUP.ps1 -Action AdminSitesOnly
     SPSWakeUP.ps1 -Transcript:$True
+    SPSWakeUP.ps1 -LoopbackMode DisableLoopbackCheck
+    SPSWakeUP.ps1 -RemoveDisableLoopbackCheck $true
 
     .NOTES
     FileName:	SPSWakeUP.ps1
@@ -78,6 +92,7 @@
     https://spjc.fr/
     https://github.com/luigilink/spswakeup
 #>
+[CmdletBinding(SupportsShouldProcess)]
 param
 (
     [Parameter(Position = 1)]
@@ -91,7 +106,16 @@ param
 
     [Parameter(Position = 3)]
     [System.Boolean]
-    $Transcript = $false
+    $Transcript = $false,
+
+    [Parameter(Position = 4)]
+    [validateSet('BackConnectionHostNames', 'DisableLoopbackCheck', IgnoreCase = $true)]
+    [System.String]
+    $LoopbackMode = 'BackConnectionHostNames',
+
+    [Parameter(Position = 5)]
+    [System.Boolean]
+    $RemoveDisableLoopbackCheck = $false
 )
 
 #region Initialization
@@ -460,10 +484,43 @@ function Add-SPSHostEntry {
         $url
     )
 
-    $url = $url -replace 'https://', ''
-    $url = $url -replace 'http://', ''
-    $hostNameEntry = $url.split('/')[0]
-    [void]$hostEntries.Add($hostNameEntry)
+    [void]$hostEntries.Add((Get-SPSHostName -Url $url))
+}
+function Get-SPSHostName {
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [ValidateNotNullOrEmpty()]
+        [System.String]
+        $Url
+    )
+
+    $Url = $Url -replace 'https://', ''
+    $Url = $Url -replace 'http://', ''
+    return $Url.split('/')[0]
+}
+function Test-SPSServerHostName {
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [ValidateNotNullOrEmpty()]
+        [System.String]
+        $HostName,
+
+        [Parameter()]
+        [System.String[]]
+        $ServerName = @($env:COMPUTERNAME)
+    )
+
+    $domain = [System.Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().DomainName
+    $hostOnly = $HostName.Split(':')[0]
+    foreach ($name in $ServerName) {
+        $shortName = $name.Split('.')[0]
+        if ($hostOnly -eq $name -or $hostOnly -eq $shortName -or $hostOnly -eq "$shortName.$domain") {
+            return $true
+        }
+    }
+    return $false
 }
 function Get-SPSAdminUrl {
     try {
@@ -501,6 +558,7 @@ function Get-SPSAdminUrl {
         return $tbCASitesURL
     }
     catch {
+        $script:SPSUrlDiscoveryFailed = $true
         Write-Warning -Message $_
     }
 }
@@ -673,11 +731,12 @@ function Get-SPSWebAppUrl {
         # Get SPwebApplication Object
         $webApps = Get-SPWebApplication -ErrorAction SilentlyContinue
         if ($null -ne $webApps) {
+            $serverNames = @(Get-SPServer | Select-Object -ExpandProperty Name)
             foreach ($webapp in $webApps) {
                 # Use the scheme that IIS actually listens on locally (SSL offloading aware)
                 $responseUri = Get-SPSPreferredUrl -WebApplication $webapp -Zone 'Default' -OriginalUrl $webapp.GetResponseUri('Default').AbsoluteUri
                 [void]$webAppURL.Add($responseUri)
-                if ($null -eq (Get-SPServer | Where-Object { $responseUri -match $_.Name })) {
+                if (-not (Test-SPSServerHostName -HostName (Get-SPSHostName -Url $responseUri) -ServerName $serverNames)) {
                     Add-SPSHostEntry -Url $responseUri
                 }
             }
@@ -692,17 +751,21 @@ function Get-SPSWebAppUrl {
                     # Resolve the preferred scheme from the HSNC's own web application
                     $preferredHSNCUrl = Get-SPSPreferredUrl -WebApplication $HSNC.WebApplication -Zone 'Default' -OriginalUrl $HSNC.Url
                     [void]$webAppURL.Add($preferredHSNCUrl)
-                    Add-SPSHostEntry -Url $preferredHSNCUrl
+                    if (-not (Test-SPSServerHostName -HostName (Get-SPSHostName -Url $preferredHSNCUrl) -ServerName $serverNames)) {
+                        Add-SPSHostEntry -Url $preferredHSNCUrl
+                    }
                 }
                 $HSNC.Dispose()
             }
         }
         else {
+            $script:SPSUrlDiscoveryFailed = $true
             $webAppURL = $null
         }
         return $webAppURL
     }
     catch {
+        $script:SPSUrlDiscoveryFailed = $true
         Write-Warning -Message $_
     }
 }
@@ -857,8 +920,6 @@ Exception: $($_.Exception.Message)
     $Results
 }
 function Invoke-SPSAdminSite {
-    # Disable LoopBack Check
-    Disable-LoopbackCheck
     # Disable IE First Run
     Disable-IEFirstRun
     # Get Central Administration Service Instance
@@ -945,8 +1006,6 @@ function Invoke-SPSAllSite {
 
     if (($null -ne $getSPWebApps -and $getSPWebApps.Count -gt 0) -and ($null -ne $getSPSites -and $getSPSites.Count -gt 0)) {
         if ($hostEntries) {
-            # Disable LoopBack Check
-            Disable-LoopbackCheck
             # Disable IE First Run
             Disable-IEFirstRun
             # Remove Duplicate Entries
@@ -1051,6 +1110,105 @@ function Disable-LoopbackCheck {
     }
     else {
         Write-Output 'Loopback Check already Disabled - skipping.'
+    }
+}
+function Get-SPSBackConnectionHostName {
+    $msv10Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Lsa\MSV1_0'
+    $msv10Value = Get-ItemProperty -Path $msv10Path -Name 'BackConnectionHostNames' -ErrorAction SilentlyContinue
+    return @($msv10Value.BackConnectionHostNames | Where-Object { $_ -is [System.String] -and $_ })
+}
+function Add-SPSBackConnectionHostName {
+    param
+    (
+        [Parameter()]
+        [System.String[]]
+        $HostName = @()
+    )
+
+    $msv10Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Lsa\MSV1_0'
+    $currentNames = @(Get-SPSBackConnectionHostName)
+    $missingNames = @($HostName | Where-Object { $_ -notin $currentNames })
+    if ($missingNames.Count -gt 0) {
+        Write-Output "Adding $($missingNames -join ', ') in BackConnectionHostNames..."
+        New-ItemProperty -Path $msv10Path -Name 'BackConnectionHostNames' -Value ($currentNames + $missingNames) -PropertyType MultiString -Force -ErrorAction Stop | Out-Null
+        $warningMessage = "BackConnectionHostNames updated with: $($missingNames -join ', '). If a 401 status is returned, restart the IISAdmin service or the server."
+        Write-Warning -Message $warningMessage
+        Add-SPSWakeUpEvent -Message $warningMessage -Source 'Add-SPSBackConnectionHostName' -EntryType 'Warning'
+    }
+    else {
+        Write-Output 'BackConnectionHostNames already up to date - skipping.'
+    }
+}
+function Remove-SPSDisableLoopbackCheck {
+    [CmdletBinding(SupportsShouldProcess)]
+    param
+    (
+        [Parameter()]
+        [System.String[]]
+        $HostName = @()
+    )
+
+    $lsaPath = 'HKLM:\System\CurrentControlSet\Control\Lsa'
+    $lsaPathValue = Get-ItemProperty -Path $lsaPath
+    if ($null -ne $lsaPathValue.DisableLoopbackCheck) {
+        $currentNames = @(Get-SPSBackConnectionHostName)
+        $missingNames = @($HostName | Where-Object { $_ -notin $currentNames })
+        if ($missingNames.Count -gt 0) {
+            Write-Warning -Message "DisableLoopbackCheck is kept: $($missingNames -join ', ') not found in BackConnectionHostNames."
+        }
+        else {
+            if ($PSCmdlet.ShouldProcess('DisableLoopbackCheck', 'Remove registry value')) {
+                Write-Output 'Removing DisableLoopbackCheck...'
+                Remove-ItemProperty -Path $lsaPath                 -Name 'DisableLoopbackCheck' -Force -ErrorAction Stop            }
+        }
+    }
+}
+function Set-SPSLoopbackCheck {
+    [CmdletBinding(SupportsShouldProcess)]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [validateSet('BackConnectionHostNames', 'DisableLoopbackCheck', IgnoreCase = $true)]
+        [System.String]
+        $Mode,
+
+        [Parameter()]
+        [System.String[]]
+        $HostName = @(),
+
+        [Parameter()]
+        [System.Boolean]
+        $RemoveDisableLoopbackCheck = $false
+    )
+
+    try {
+        if (-not $PSCmdlet.ShouldProcess('Loopback check', "Configure with $Mode")) {
+            return
+        }
+        if ($Mode -eq 'DisableLoopbackCheck') {
+            Disable-LoopbackCheck
+        }
+        else {
+            $backConnectionNames = @($HostName | ForEach-Object { $_.Split(':')[0] } | Where-Object {
+                    -not [string]::IsNullOrWhiteSpace($_) -and -not (Test-SPSServerHostName -HostName $_)
+                } | Sort-Object -Unique)
+            Add-SPSBackConnectionHostName -HostName $backConnectionNames
+            if ($RemoveDisableLoopbackCheck) {
+                Remove-SPSDisableLoopbackCheck -HostName $backConnectionNames
+            }
+            elseif ((Get-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Lsa').DisableLoopbackCheck -eq 1) {
+                Write-Warning -Message 'DisableLoopbackCheck is set to 1: the loopback check is fully disabled. Use -RemoveDisableLoopbackCheck $true to remove it.'
+            }
+        }
+    }
+    catch {
+        $catchMessage = @"
+An error occurred while configuring the loopback check
+Mode: $Mode
+Exception: $($_.Exception.Message)
+"@
+        Write-Error -Message $catchMessage
+        Add-SPSWakeUpEvent -Message $catchMessage -Source 'Set-SPSLoopbackCheck' -EntryType 'Error'
     }
 }
 function Disable-IEFirstRun {
@@ -1317,6 +1475,7 @@ switch ($Action) {
         Write-Output '--------------------------------------------------------------'
         Write-Output 'Phase 1: Collecting URLs in current PowerShell process ...'
 
+        $script:SPSUrlDiscoveryFailed = $false
         $adminUrls = Get-SPSAdminUrl
         $payload = [ordered]@{
             Action        = 'AdminSitesOnly'
@@ -1331,8 +1490,11 @@ switch ($Action) {
 
         $payload | ConvertTo-Json -Depth 5 | Out-File -FilePath $jsonPath -Encoding UTF8 -Force
 
+        # Configure the loopback check for the Central Administration host name
+        Set-SPSLoopbackCheck -Mode $LoopbackMode -HostName @($adminUrls | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | ForEach-Object { Get-SPSHostName -Url $_ }) -RemoveDisableLoopbackCheck $false
+
         # Phase 2: warm up via PS 7.x if available, otherwise fallback to PS 5.1.
-        if (Test-Path -Path $jsonPath) {
+        if (-not $WhatIfPreference -and (Test-Path -Path $jsonPath)) {
             $pwshCmd = Get-Command pwsh -ErrorAction SilentlyContinue
             $pwshPath = if ($null -ne $pwshCmd) { $pwshCmd.Source } else { $null }
             if ([string]::IsNullOrEmpty($pwshPath)) { $pwshPath = 'C:\Program Files\PowerShell\7\pwsh.exe' }
@@ -1363,6 +1525,7 @@ switch ($Action) {
         Write-Output '--------------------------------------------------------------'
         Write-Output 'Phase 1: Collecting URLs in current PowerShell process ...'
 
+        $script:SPSUrlDiscoveryFailed = $false
         $hostEntries = New-Object -TypeName System.Collections.Generic.List[string]
         $adminUrls = Get-SPSAdminUrl
         $webAppUrls = Get-SPSWebAppUrl
@@ -1394,8 +1557,17 @@ switch ($Action) {
 
         $payload | ConvertTo-Json -Depth 5 | Out-File -FilePath $jsonPath -Encoding UTF8 -Force
 
+        # Configure the loopback check for the Central Administration, Web Applications and HSNC host names
+        $loopbackHostNames = @($adminUrls | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | ForEach-Object { Get-SPSHostName -Url $_ }) + @($hostEntries)
+        $removeLoopbackCheck = $RemoveDisableLoopbackCheck
+        if ($removeLoopbackCheck -and $script:SPSUrlDiscoveryFailed) {
+            Write-Warning -Message 'URL discovery failed: DisableLoopbackCheck is kept.'
+            $removeLoopbackCheck = $false
+        }
+        Set-SPSLoopbackCheck -Mode $LoopbackMode -HostName $loopbackHostNames -RemoveDisableLoopbackCheck $removeLoopbackCheck
+
         # Phase 2: warm up via PS 7.x if available, otherwise fallback to PS 5.1.
-        if (Test-Path -Path $jsonPath) {
+        if (-not $WhatIfPreference -and (Test-Path -Path $jsonPath)) {
             $pwshCmd = Get-Command pwsh -ErrorAction SilentlyContinue
             $pwshPath = if ($null -ne $pwshCmd) { $pwshCmd.Source } else { $null }
             if ([string]::IsNullOrEmpty($pwshPath)) { $pwshPath = 'C:\Program Files\PowerShell\7\pwsh.exe' }

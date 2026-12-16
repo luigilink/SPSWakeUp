@@ -24,7 +24,20 @@ Offline documentation ([issue #52](https://github.com/luigilink/SPSWakeUp/issues
 - `.github\workflows\docs.yml`: builds and checks the offline documentation on pull requests
 - `release.yml`: builds and checks the offline documentation before creating the ZIP
 
+SPSWakeUP.ps1 ([issue #51](https://github.com/luigilink/SPSWakeUp/issues/51)):
+
+- `-LoopbackMode` parameter: `BackConnectionHostNames` (default) or `DisableLoopbackCheck` (previous behavior)
+- `-RemoveDisableLoopbackCheck` parameter: removes `DisableLoopbackCheck` once all the host names are in `BackConnectionHostNames` (kept when the URL discovery failed)
+- `-WhatIf` support on the script, to preview the loopback registry changes
+- `Get-SPSHostName`, `Test-SPSServerHostName`, `Get-SPSBackConnectionHostName`, `Add-SPSBackConnectionHostName`, `Remove-SPSDisableLoopbackCheck` and `Set-SPSLoopbackCheck` functions
+
 ### Changed
+
+SPSWakeUP.ps1 / SPSWakeUp-pwsh.ps1 ([issue #51](https://github.com/luigilink/SPSWakeUp/issues/51)):
+
+- **BREAKING:** The loopback check is no longer disabled by default. The host names of Central Administration, the web applications and the HSNC are added to `BackConnectionHostNames`. Use `-LoopbackMode DisableLoopbackCheck` to keep the previous behavior.
+- The loopback check is configured once by `SPSWakeUP.ps1`. `Disable-LoopbackCheck` is removed from `SPSWakeUp-pwsh.ps1`.
+- `Get-SPSWebAppUrl`: the HOSTS entries skip the URLs whose host name is exactly the name of a farm server or its FQDN, for the web applications and the HSNC (previously a regular expression match on the web applications only).
 
 Wiki Documentation in repository - Rewrite:
 

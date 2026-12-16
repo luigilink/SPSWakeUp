@@ -209,6 +209,112 @@ Describe 'Add-SPSHostEntry Function' {
     }
 }
 
+Describe 'Test-SPSServerHostName Function' {
+
+    Context 'Server name comparison' {
+        It 'Should match the server name' {
+            Test-SPSServerHostName -HostName 'SP01' -ServerName 'SP01', 'SP02' | Should -BeTrue
+        }
+
+        It 'Should match the server name with a port' {
+            Test-SPSServerHostName -HostName 'sp01:5555' -ServerName 'SP01' | Should -BeTrue
+        }
+
+        It 'Should match the short name of a server registered by FQDN' {
+            Test-SPSServerHostName -HostName 'SP01' -ServerName 'SP01.contoso.com' | Should -BeTrue
+        }
+
+        It 'Should not match an alias starting with the server name' {
+            Test-SPSServerHostName -HostName 'sp01-alias.contoso.com' -ServerName 'SP01' | Should -BeFalse
+        }
+
+        It 'Should not match a host name containing the server name' {
+            Test-SPSServerHostName -HostName 'portal.contoso.com' -ServerName 'SP', 'TAL' | Should -BeFalse
+        }
+    }
+}
+
+Describe 'BackConnectionHostNames Functions' {
+
+    BeforeAll {
+        Mock -CommandName Add-SPSWakeUpEvent -MockWith { }
+        Mock -CommandName Write-Warning -MockWith { }
+        Mock -CommandName Write-Output -MockWith { }
+        Mock -CommandName New-ItemProperty -MockWith { }
+        Mock -CommandName Remove-ItemProperty -MockWith { }
+    }
+
+    Context 'Add-SPSBackConnectionHostName' {
+        It 'Should keep the existing names and add only the missing ones' {
+            Mock -CommandName Get-SPSBackConnectionHostName -MockWith { @('Existing.contoso.com') }
+            Add-SPSBackConnectionHostName -HostName 'existing.contoso.com', 'new.contoso.com'
+            Should -Invoke -CommandName New-ItemProperty -Times 1 -Exactly -ParameterFilter {
+                $Name -eq 'BackConnectionHostNames' -and $PropertyType -eq 'MultiString' -and
+                $Value.Count -eq 2 -and $Value -contains 'Existing.contoso.com' -and $Value -contains 'new.contoso.com'
+            }
+        }
+
+        It 'Should not write the registry when all the names are present' {
+            Mock -CommandName Get-SPSBackConnectionHostName -MockWith { @('sharepoint.contoso.com') }
+            Add-SPSBackConnectionHostName -HostName 'SharePoint.contoso.com'
+            Should -Invoke -CommandName New-ItemProperty -Times 0 -Exactly
+        }
+    }
+
+    Context 'Remove-SPSDisableLoopbackCheck' {
+        BeforeAll {
+            Mock -CommandName Get-ItemProperty -MockWith { [PSCustomObject]@{ DisableLoopbackCheck = 1 } }
+        }
+
+        It 'Should keep DisableLoopbackCheck when a name is missing' {
+            Mock -CommandName Get-SPSBackConnectionHostName -MockWith { @('a.contoso.com') }
+            Remove-SPSDisableLoopbackCheck -HostName 'a.contoso.com', 'b.contoso.com'
+            Should -Invoke -CommandName Remove-ItemProperty -Times 0 -Exactly
+        }
+
+        It 'Should remove DisableLoopbackCheck when all the names are present' {
+            Mock -CommandName Get-SPSBackConnectionHostName -MockWith { @('a.contoso.com', 'b.contoso.com') }
+            Remove-SPSDisableLoopbackCheck -HostName 'a.contoso.com', 'b.contoso.com'
+            Should -Invoke -CommandName Remove-ItemProperty -Times 1 -Exactly -ParameterFilter { $Name -eq 'DisableLoopbackCheck' }
+        }
+    }
+
+    Context 'Set-SPSLoopbackCheck' {
+        BeforeAll {
+            Mock -CommandName Disable-LoopbackCheck -MockWith { }
+            Mock -CommandName Add-SPSBackConnectionHostName -MockWith { }
+            Mock -CommandName Remove-SPSDisableLoopbackCheck -MockWith { }
+            Mock -CommandName Get-ItemProperty -MockWith { [PSCustomObject]@{ DisableLoopbackCheck = 0 } }
+        }
+
+        It 'Should not change the registry with -WhatIf' {
+            Set-SPSLoopbackCheck -Mode 'BackConnectionHostNames' -HostName 'a.contoso.com' -WhatIf
+            Should -Invoke -CommandName Add-SPSBackConnectionHostName -Times 0 -Exactly
+        }
+
+        It 'Should only disable the loopback check with the DisableLoopbackCheck mode' {
+            Set-SPSLoopbackCheck -Mode 'DisableLoopbackCheck' -HostName 'a.contoso.com'
+            Should -Invoke -CommandName Disable-LoopbackCheck -Times 1 -Exactly
+            Should -Invoke -CommandName Add-SPSBackConnectionHostName -Times 0 -Exactly
+        }
+
+        It 'Should strip ports, local names and duplicates with the BackConnectionHostNames mode' {
+            Set-SPSLoopbackCheck -Mode 'BackConnectionHostNames' -HostName 'a.contoso.com:8080', 'A.contoso.com', $env:COMPUTERNAME, ''
+            Should -Invoke -CommandName Add-SPSBackConnectionHostName -Times 1 -Exactly -ParameterFilter {
+                @($HostName).Count -eq 1 -and $HostName[0] -eq 'a.contoso.com'
+            }
+            Should -Invoke -CommandName Disable-LoopbackCheck -Times 0 -Exactly
+        }
+
+        It 'Should remove DisableLoopbackCheck only when requested' {
+            Set-SPSLoopbackCheck -Mode 'BackConnectionHostNames' -HostName 'a.contoso.com'
+            Should -Invoke -CommandName Remove-SPSDisableLoopbackCheck -Times 0 -Exactly
+            Set-SPSLoopbackCheck -Mode 'BackConnectionHostNames' -HostName 'a.contoso.com' -RemoveDisableLoopbackCheck $true
+            Should -Invoke -CommandName Remove-SPSDisableLoopbackCheck -Times 1 -Exactly
+        }
+    }
+}
+
 Describe 'Get-SPSSitesUrl Function' {
     
     Context 'Site Collection Retrieval' {

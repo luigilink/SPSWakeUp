@@ -9,6 +9,8 @@ All the commands run in an **elevated** Windows PowerShell 5.1, from the folder 
 | `-Action` | `Install`, `Uninstall`, `Default`, `AdminSitesOnly` | `Default` | What the script does. See the table below. |
 | `-InstallAccount` | `PSCredential` | none | Account of the scheduled task. Required with `-Action Install`. |
 | `-Transcript` | `Boolean` | `$false` | Writes a PowerShell transcript in the script folder. |
+| `-LoopbackMode` | `BackConnectionHostNames`, `DisableLoopbackCheck` | `BackConnectionHostNames` | How the loopback check is handled. See [How it works](How-it-works#loopback-check). |
+| `-RemoveDisableLoopbackCheck` | `Boolean` | `$false` | Removes `DisableLoopbackCheck` once all the host names are in `BackConnectionHostNames`. |
 
 | Action | Effect |
 |---|---|
@@ -54,6 +56,30 @@ The `SPSWakeUP Account` policy on the web applications stays in place. Remove it
 ```
 
 The file `SPSWakeUP_script_<yyyy-MM-dd_H-mm>.log` is created in the script folder.
+
+### Keep the previous loopback behavior
+
+```powershell
+.\SPSWakeUP.ps1 -LoopbackMode DisableLoopbackCheck
+```
+
+### Replace DisableLoopbackCheck with BackConnectionHostNames
+
+```powershell
+.\SPSWakeUP.ps1 -RemoveDisableLoopbackCheck $true
+```
+
+The value is removed only when all the host names are in `BackConnectionHostNames`. It is kept when the URL discovery failed, and with `-Action AdminSitesOnly`.
+
+### Preview the loopback change
+
+```powershell
+.\SPSWakeUP.ps1 -RemoveDisableLoopbackCheck $true -WhatIf
+```
+
+The registry changes are listed but not applied, and the warm-up is skipped.
+
+The scheduled task runs the script without parameter. To use these parameters in the task, add them to the arguments of its action.
 
 ## Output
 
