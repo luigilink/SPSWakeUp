@@ -11,6 +11,7 @@ All the commands run in an **elevated** Windows PowerShell 5.1, from the folder 
 | `-Transcript` | `Boolean` | `$false` | Writes a PowerShell transcript in the script folder. |
 | `-LoopbackMode` | `BackConnectionHostNames`, `DisableLoopbackCheck` | `BackConnectionHostNames` | How the loopback check is handled. See [How it works](How-it-works#loopback-check). |
 | `-RemoveDisableLoopbackCheck` | `Boolean` | `$false` | Removes `DisableLoopbackCheck` once all the host names are in `BackConnectionHostNames`. |
+| `-InformationAction` | `Continue`, `SilentlyContinue` | `Continue` | Common parameter. The progress messages use the information stream and are shown by default. Use `-InformationAction SilentlyContinue` to hide them. The warnings and errors are not affected. |
 
 | Action | Effect |
 |---|---|

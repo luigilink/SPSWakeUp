@@ -12,8 +12,8 @@
     $hostsFile = "$env:windir\System32\drivers\etc\HOSTS"
     $hostsFileCopy = $hostsFile + '.' + (Get-Date -UFormat "%y%m%d%H%M%S").ToString() + '.copy'
     # Get All Web Applications Urls, Host Named Site Collection and Site Collections
-    Write-Output '--------------------------------------------------------------'
-    Write-Output 'Get URLs of All Web Applications ...'
+    Write-Information '--------------------------------------------------------------'
+    Write-Information 'Get URLs of All Web Applications ...'
     $getSPWebApps = Get-SPSWebAppUrl
     # Filter out null or empty URLs (orphaned objects)
     if ($null -ne $getSPWebApps) {
@@ -25,8 +25,8 @@
         }
     }
 
-    Write-Output '--------------------------------------------------------------'
-    Write-Output 'Get URLs of All Site Collection ...'
+    Write-Information '--------------------------------------------------------------'
+    Write-Information 'Get URLs of All Site Collection ...'
     $getSPSites = Get-SPSSitesUrl
     # Filter out null or empty URLs (orphaned SPSite objects)
     if ($null -ne $getSPSites) {
@@ -48,8 +48,8 @@
             $hostFileNeedsBackup = $true
             $hostIPV4Addr = '127.0.0.1'
             # Make backup copy of the Hosts file with today's date Add Web Application and Host Named Site Collection Urls in HOSTS system File
-            Write-Output '--------------------------------------------------------------'
-            Write-Output 'Add Urls of All Web Applications or HSNC in HOSTS File ...'
+            Write-Information '--------------------------------------------------------------'
+            Write-Information 'Add Urls of All Web Applications or HSNC in HOSTS File ...'
             foreach ($hostEntry in $hostEntries) {
                 $hostEntryIsPresent = Select-String -Path $hostsFile -Pattern $hostEntry
                 if ($null -eq $hostEntryIsPresent) {
@@ -63,15 +63,15 @@
                         Write-Warning -Message "$hostEntry cannot be added in HOSTS File, only web applications with 80 or 443 port are added."
                     }
                     else {
-                        Write-Output "Adding $($hostEntry) in HOSTS file"
+                        Write-Information "Adding $($hostEntry) in HOSTS file"
                         Add-Content -Path $hostsFile -value "$hostIPV4Addr `t $hostEntry"
                     }
                 }
             }
         }
         # Request Url with Invoke-WebRequest CmdLet for All Urls
-        Write-Output '--------------------------------------------------------------'
-        Write-Output 'Opening All sites Urls with Invoke-WebRequest, Please Wait...'
+        Write-Information '--------------------------------------------------------------'
+        Write-Information 'Opening All sites Urls with Invoke-WebRequest, Please Wait...'
 
         # Additional validation before calling Invoke-SPSWebRequest
         if ($null -ne $getSPSites -and $getSPSites.Count -gt 0) {
@@ -79,10 +79,10 @@
             # Show the results
             foreach ($InvokeResult in $InvokeResults) {
                 if ($null -ne $InvokeResult.Url) {
-                    Write-Output '-----------------------------------'
-                    Write-Output "| Url    : $($InvokeResult.Url)"
-                    Write-Output "| Time   : $($InvokeResult.'Time(s)') seconds"
-                    Write-Output "| Status : $($InvokeResult.Status)"
+                    Write-Information '-----------------------------------'
+                    Write-Information "| Url    : $($InvokeResult.Url)"
+                    Write-Information "| Time   : $($InvokeResult.'Time(s)') seconds"
+                    Write-Information "| Status : $($InvokeResult.Status)"
                 }
             }
             $DateEnded = Get-Date
@@ -110,13 +110,13 @@
                 $w3wpMemoryUsage = [Math]::Round($w3wpProc.WorkingSetSize / 1MB)
                 $outputMessage += ("`r`n" + "| $($w3wpProc.CreationDate) | $($w3wpMemoryUsage) MB | $($appPoolName)")
             }
-            Write-Output $outputMessage
+            Write-Information $outputMessage
             Add-SPSWakeUpEvent -Message $outputMessage -Source 'Invoke-SPSAllSite'-EntryType Information
         }
         else {
             Write-Warning 'No site URLs found to process. $getSPSites is null or empty.'
             $warningMessage = "SPSWakeUp Script - No site URLs found to wake up. Please verify that Get-SPSSitesUrl returned valid URLs."
-            Write-Output $warningMessage
+            Write-Information $warningMessage
             Add-SPSWakeUpEvent -Message $warningMessage -Source 'Invoke-SPSAllSite' -EntryType Warning
         }
 

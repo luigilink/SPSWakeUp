@@ -18,7 +18,7 @@
     $UserName = $InstallAccount.UserName
     $Password = $InstallAccount.GetNetworkCredential().Password
     $currentDomain = 'LDAP://' + ([ADSI]'').distinguishedName
-    Write-Output "Checking Account `"$UserName`" ..."
+    Write-Information "Checking Account `"$UserName`" ..."
     $dom = New-Object System.DirectoryServices.DirectoryEntry($currentDomain, $UserName, $Password)
     if ($null -eq $dom.Path) {
         Write-Warning -Message "Password Invalid for user:`"$UserName`""
@@ -26,7 +26,7 @@
         Exit
     }
     else {
-        Write-Output "Account `"$UserName`" is valid. Adding SPSWakeUp script in Task Scheduler Service ..."
+        Write-Information "Account `"$UserName`" is valid. Adding SPSWakeUp script in Task Scheduler Service ..."
         if ($PSCmdlet.ShouldProcess($Path, 'Register the scheduled task and grant read access in the User Policies')) {
             # 1. Add SPSWakeup script in a new scheduled Task
             Add-SPSSheduledTask -ExecuteAsCredential $InstallAccount -ActionArguments $ActionArguments

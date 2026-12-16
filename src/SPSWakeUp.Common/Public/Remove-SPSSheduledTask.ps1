@@ -19,7 +19,7 @@
         $TaskFolder = $TaskSvc.GetFolder($TaskPath) # Attempt to get the task folder
     }
     catch {
-        Write-Output "Task folder '$TaskPath' does not exist."
+        Write-Information "Task folder '$TaskPath' does not exist."
         return
     }
 
@@ -32,12 +32,12 @@
         Write-Warning -Message 'Scheduled Task already removed - skipping.' # Task not found
     }
     else {
-        Write-Output '--------------------------------------------------------------'
-        Write-Output "Removing $($TaskName) script in Task Scheduler Service ..."
+        Write-Information '--------------------------------------------------------------'
+        Write-Information "Removing $($TaskName) script in Task Scheduler Service ..."
         if ($PSCmdlet.ShouldProcess($TaskName, 'Remove scheduled task')) {
             try {
                 $TaskFolder.DeleteTask($TaskName, $null) # Remove the task
-                Write-Output "Successfully removed $($TaskName) script from Task Scheduler Service"
+                Write-Information "Successfully removed $($TaskName) script from Task Scheduler Service"
                 Add-SPSWakeUpEvent -Message "Successfully removed '$TaskName' script from Task Scheduler Service" -Source 'Remove-SPSSheduledTask' -EntryType 'Information'
             }
             catch {

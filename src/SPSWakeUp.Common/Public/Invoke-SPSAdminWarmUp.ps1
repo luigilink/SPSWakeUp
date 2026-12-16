@@ -1,4 +1,5 @@
 ﻿function Invoke-SPSAdminWarmUp {
+    [CmdletBinding()]
     param
     (
         [Parameter(Mandatory = $true)]
@@ -6,8 +7,8 @@
         $AdminUrls
     )
 
-    Write-Output '--------------------------------------------------------------'
-    Write-Output 'Opening All Central Admin Urls with Invoke-WebRequest, Please Wait...'
+    Write-Information '--------------------------------------------------------------'
+    Write-Information 'Opening All Central Admin Urls with Invoke-WebRequest, Please Wait...'
 
     $psUserAgent = [Microsoft.PowerShell.Commands.PSUserAgent]::Chrome
 
@@ -25,10 +26,10 @@
             }
             $webResponse = Invoke-WebRequest @argsInvokeWebReq
             $TimeExec = '{0:N2}' -f (((Get-Date) - $startInvoke).TotalSeconds)
-            Write-Output '-----------------------------------'
-            Write-Output "| Url    : $spADMUrl"
-            Write-Output "| Time   : $TimeExec"
-            Write-Output "| Status : $($webResponse.StatusCode) - $($webResponse.StatusDescription)"
+            Write-Information '-----------------------------------'
+            Write-Information "| Url    : $spADMUrl"
+            Write-Information "| Time   : $TimeExec"
+            Write-Information "| Status : $($webResponse.StatusCode) - $($webResponse.StatusDescription)"
         }
         catch {
             $catchMessage = @"

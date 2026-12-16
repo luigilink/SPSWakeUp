@@ -1,4 +1,5 @@
 ﻿function Clear-HostsFileCopy {
+    [CmdletBinding()]
     Param
     (
         [Parameter(Mandatory = $true)]
@@ -16,11 +17,11 @@
         # Get files with .copy extension, sort them by name, from most recent to oldest and skip the first numberFiles variable
         $copyFiles = Get-ChildItem -Path $hostsFolderPath -Filter '*.copy' | Sort-Object -Descending -Property Name | Select-Object -Skip $numberFiles
         if ($copyFiles) {
-            Write-Output '--------------------------------------------------------------'
-            Write-Output "Cleaning backup HOSTS files in $hostsFolderPath ..."
+            Write-Information '--------------------------------------------------------------'
+            Write-Information "Cleaning backup HOSTS files in $hostsFolderPath ..."
             foreach ($copyFile in $copyFiles) {
                 if ($null -ne $copyFile) {
-                    Write-Output "   * Deleting File $copyFile ..."
+                    Write-Information "   * Deleting File $copyFile ..."
                     Remove-Item $copyFile.FullName | Out-Null
                 }
             }

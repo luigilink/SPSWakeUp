@@ -21,7 +21,7 @@
         }
     }
     if ($null -ne $serviceInstance) {
-        Write-Output 'Opening All Central Admin Urls with Invoke-WebRequest, Please Wait...'
+        Write-Information 'Opening All Central Admin Urls with Invoke-WebRequest, Please Wait...'
         $getSPADMSites = Get-SPSAdminUrl
         foreach ($spADMUrl in $getSPADMSites) {
             try {
@@ -35,10 +35,10 @@
                 }
                 $webResponse = Invoke-WebRequest @argsInvokeWebReq
                 $TimeExec = '{0:N2}' -f (((Get-Date) - $startInvoke).TotalSeconds)
-                Write-Output '-----------------------------------'
-                Write-Output "| Url    : $spADMUrl"
-                Write-Output "| Time   : $TimeExec"
-                Write-Output "| Status : $($webResponse.StatusCode) - $($webResponse.StatusDescription)"
+                Write-Information '-----------------------------------'
+                Write-Information "| Url    : $spADMUrl"
+                Write-Information "| Time   : $TimeExec"
+                Write-Information "| Status : $($webResponse.StatusCode) - $($webResponse.StatusDescription)"
             }
             catch {
                 $catchMessage = @"

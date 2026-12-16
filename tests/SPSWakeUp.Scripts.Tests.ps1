@@ -56,6 +56,12 @@ Describe 'Generated scripts' -ForEach @(
     It 'Does not leave the dev-mode module import behind' {
         $content | Should -Not -Match 'SPSWakeUp\.Common'
     }
+
+    It 'Reports progress with Write-Information and shows it by default' {
+        $content | Should -Not -Match 'Write-Output'
+        $content | Should -Match "ContainsKey\('InformationAction'\)"
+        $content | Should -Match "\`$InformationPreference = 'Continue'"
+    }
 }
 
 Describe 'SPSWakeUP.ps1' {
@@ -80,6 +86,11 @@ Describe 'SPSWakeUP.ps1' {
         $content | Should -Match 'finally\s*{'
     }
 
+    It 'Passes -InformationAction on to the warm-up script' {
+        $content | Should -Match '-InformationAction \$\(\$PSBoundParameters\[.InformationAction.\]\)'
+        ([regex]::Matches($content, '-InputJsonPath `\"\$jsonPath`\"\$informationArgs')).Count | Should -Be 2
+    }
+
     It 'Honors -WhatIf for the power plan change' {
         $content | Should -Match 'ShouldProcess\([^)]*\)\)\s*{\s*Start-Process[^\r\n]*powercfg'
     }
@@ -92,6 +103,10 @@ Describe 'SPSWakeUp-pwsh.ps1' {
 
     It 'Requires PowerShell 7' {
         $content | Should -Match '#Requires\s+-Version\s+7\.0'
+    }
+
+    It 'Supports the common parameters such as -InformationAction' {
+        (Get-ScriptAst -Path (Join-Path $distPath 'SPSWakeUp-pwsh.ps1')).ParamBlock.Attributes.TypeName.Name | Should -Contain 'CmdletBinding'
     }
 
     It 'Warms up in parallel with the throttle limit' {

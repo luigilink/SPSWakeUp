@@ -122,6 +122,15 @@ param
 # Define variables
 $script:spsWakeupVersion = '{{Version}}'
 
+# Progress messages use the information stream: shown unless -InformationAction says otherwise
+$informationArgs = ''
+if ($PSBoundParameters.ContainsKey('InformationAction')) {
+    $informationArgs = " -InformationAction $($PSBoundParameters['InformationAction'])"
+}
+else {
+    $InformationPreference = 'Continue'
+}
+
 # Clear the host console
 Clear-Host
 
@@ -146,6 +155,8 @@ if ($Transcript) {
 
 #region SPSWakeUp.Common
 Import-Module -Name (Join-Path -Path (Split-Path -Path $PSScriptRoot -Parent) -ChildPath 'SPSWakeUp.Common\SPSWakeUp.Common.psd1') -Force
+# A module does not see the preference variables of the script: pass the value on
+& (Get-Module -Name SPSWakeUp.Common) { param($Preference) Set-Variable -Name InformationPreference -Value $Preference -Scope 1 } $InformationPreference
 #endregion
 
 #region initialize SharePoint Context
@@ -211,8 +222,8 @@ switch ($Action) {
         $jsonPath      = Join-Path -Path $PSScriptRoot -ChildPath 'SPSWakeUp_urls.json'
         $warmupScript  = Join-Path -Path $PSScriptRoot -ChildPath 'SPSWakeUp-pwsh.ps1'
 
-        Write-Output '--------------------------------------------------------------'
-        Write-Output 'Phase 1: Collecting URLs in current PowerShell process ...'
+        Write-Information '--------------------------------------------------------------'
+        Write-Information 'Phase 1: Collecting URLs in current PowerShell process ...'
 
         Reset-SPSUrlDiscoveryState
         $adminUrls = Get-SPSAdminUrl
@@ -239,9 +250,9 @@ switch ($Action) {
             if ([string]::IsNullOrEmpty($pwshPath)) { $pwshPath = 'C:\Program Files\PowerShell\7\pwsh.exe' }
 
             if ((Test-Path -Path $pwshPath) -and (Test-Path -Path $warmupScript)) {
-                Write-Output '--------------------------------------------------------------'
-                Write-Output 'Phase 2: Warming up with PowerShell 7.x ...'
-                $warmupArgs = "-ExecutionPolicy Bypass -File `"$warmupScript`" -Action AdminSitesOnly -InputJsonPath `"$jsonPath`""
+                Write-Information '--------------------------------------------------------------'
+                Write-Information 'Phase 2: Warming up with PowerShell 7.x ...'
+                $warmupArgs = "-ExecutionPolicy Bypass -File `"$warmupScript`" -Action AdminSitesOnly -InputJsonPath `"$jsonPath`"$informationArgs"
                 Start-Process -FilePath $pwshPath -ArgumentList $warmupArgs -Wait -NoNewWindow
             }
             else {
@@ -261,8 +272,8 @@ switch ($Action) {
         $jsonPath      = Join-Path -Path $PSScriptRoot -ChildPath 'SPSWakeUp_urls.json'
         $warmupScript  = Join-Path -Path $PSScriptRoot -ChildPath 'SPSWakeUp-pwsh.ps1'
 
-        Write-Output '--------------------------------------------------------------'
-        Write-Output 'Phase 1: Collecting URLs in current PowerShell process ...'
+        Write-Information '--------------------------------------------------------------'
+        Write-Information 'Phase 1: Collecting URLs in current PowerShell process ...'
 
         Reset-SPSUrlDiscoveryState
         $adminUrls = Get-SPSAdminUrl
@@ -312,9 +323,9 @@ switch ($Action) {
             if ([string]::IsNullOrEmpty($pwshPath)) { $pwshPath = 'C:\Program Files\PowerShell\7\pwsh.exe' }
 
             if ((Test-Path -Path $pwshPath) -and (Test-Path -Path $warmupScript)) {
-                Write-Output '--------------------------------------------------------------'
-                Write-Output 'Phase 2: Warming up with PowerShell 7.x ...'
-                $warmupArgs = "-ExecutionPolicy Bypass -File `"$warmupScript`" -Action Default -InputJsonPath `"$jsonPath`""
+                Write-Information '--------------------------------------------------------------'
+                Write-Information 'Phase 2: Warming up with PowerShell 7.x ...'
+                $warmupArgs = "-ExecutionPolicy Bypass -File `"$warmupScript`" -Action Default -InputJsonPath `"$jsonPath`"$informationArgs"
                 Start-Process -FilePath $pwshPath -ArgumentList $warmupArgs -Wait -NoNewWindow
             }
             else {
