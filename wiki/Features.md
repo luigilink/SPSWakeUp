@@ -25,7 +25,7 @@
 ## Server settings
 
 - HOSTS entries to `127.0.0.1` for the web applications and HSNC, with a backup of the file and a cleanup of the old backups (the 10 most recent are kept).
-- Loopback check disabled.
+- Loopback check: the host names of the warm-up are added to `BackConnectionHostNames`, or `DisableLoopbackCheck` is set with `-LoopbackMode DisableLoopbackCheck`.
 - Internet Explorer first-run wizard disabled for the account.
 - Proxy settings disabled during the run, then restored.
 - Windows power plan set to High Performance.

@@ -30,7 +30,7 @@ SPSWakeUp is not read-only. Every run:
 - sets the Windows **power plan to High Performance**;
 - creates the `SPSWakeUp` **Windows event log** on first use;
 - backs up, disables and restores the **proxy settings** of the account while it runs;
-- sets the **DisableLoopbackCheck** registry value to 1, so that the requests to the local server are authenticated;
+- adds the host names of the warm-up to the **BackConnectionHostNames** registry value, so that the requests to the local server are authenticated (or sets **DisableLoopbackCheck** to 1 with `-LoopbackMode DisableLoopbackCheck`);
 - sets **DisableFirstRunCustomize** for Internet Explorer in the profile of the account, so that the first-run wizard does not block `Invoke-WebRequest`;
 - adds `127.0.0.1` entries to the **HOSTS** file for the web applications and the host-named site collections, after a backup of the file.
 

@@ -160,18 +160,6 @@ $Message
     }
 }
 
-function Disable-LoopbackCheck {
-    $lsaPath = 'HKLM:\System\CurrentControlSet\Control\Lsa'
-    $lsaPathValue = Get-ItemProperty -Path $lsaPath
-    if (-not ($lsaPathValue.DisableLoopbackCheck -eq '1')) {
-        Write-Output 'Disabling Loopback Check...'
-        New-ItemProperty -Path $lsaPath -Name 'DisableLoopbackCheck' -Value '1' -PropertyType dword -Force | Out-Null
-    }
-    else {
-        Write-Output 'Loopback Check already Disabled - skipping.'
-    }
-}
-
 function Disable-IEFirstRun {
     $iefirstrunPath = 'HKCU:\Software\Microsoft\Internet Explorer\Main'
     if (Test-Path $iefirstrunPath) {
@@ -455,8 +443,7 @@ catch {
 Set-SPSProxySetting -Action 'Backup' -BackupFile "$PSScriptRoot\SPSWakeUP_proxy_backup.json"
 Set-SPSProxySetting -Action 'Disable'
 
-# Disable LoopBack Check and IE First Run
-Disable-LoopbackCheck
+# Disable IE First Run
 Disable-IEFirstRun
 
 switch ($Action) {
