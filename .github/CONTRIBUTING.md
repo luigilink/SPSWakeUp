@@ -38,4 +38,4 @@ feature request, documentation request, improvement request) and fill in as much
   `SPSWakeUp-pwsh.ps1` is the PowerShell 7 worker.
 - Do not edit the generated scripts. Run `.\build.ps1` to build them in `dist\` (not committed).
 - Follow `.editorconfig`: UTF-8 with BOM and CRLF for `.ps1`, `.psm1` and `.psd1`, LF for the other files.
-- The version is set once, in the module manifest; see the [Release process](https://github.com/luigilink/SPSWakeUp/wiki/Release-Process).
+- The version of the scripts is `ScriptVersion` in `build.psd1`, the version of the module is `ModuleVersion` in its manifest; see the [Release process](https://github.com/luigilink/SPSWakeUp/wiki/Release-Process).

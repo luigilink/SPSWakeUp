@@ -7,7 +7,7 @@
 # =====================================================================================
 
 $script:ModuleRoot = $PSScriptRoot
-$script:spsWakeupVersion = (Import-PowerShellDataFile -Path (Join-Path -Path $PSScriptRoot -ChildPath 'SPSWakeUp.Common.psd1')).ModuleVersion
+$script:spsWakeupVersion = (Import-PowerShellDataFile -Path (Join-Path -Path $PSScriptRoot -ChildPath ([System.IO.Path]::GetFileNameWithoutExtension($PSCommandPath) + '.psd1'))).ModuleVersion
 $script:SPSHostEntries = New-Object -TypeName System.Collections.Generic.List[string]
 $script:SPSUrlDiscoveryFailed = $false
 

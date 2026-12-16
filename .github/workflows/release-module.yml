@@ -1,0 +1,58 @@
+# This is the SPSWakeUp CI Release Module workflow: the module, from a module-v* tag push.
+# The scripts have their own workflow, see release-script.yml.
+# A manual run (workflow_dispatch) stages the module and runs Publish-Module with -WhatIf.
+
+name: SPSWakeUp CI Release Module
+
+on:
+  push:
+    tags:
+      - "module-v*" # i.e. module-v1.0.0-preview
+  workflow_dispatch:
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      # Checkout code
+      - name: Checkout code
+        uses: actions/checkout@v7
+      # The tag must match ModuleVersion (and Prerelease) of the manifest
+      - name: Check the tag against the module version
+        id: check_tag
+        if: github.event_name == 'push'
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          $data = (Import-PowerShellDataFile -Path ./src/SPSWakeUp.Common/SPSWakeUp.Common.psd1)
+          $expected = "module-v$($data.ModuleVersion)"
+          $prerelease = [bool]$data.PrivateData.PSData.Prerelease
+          if ($prerelease) { $expected += "-$($data.PrivateData.PSData.Prerelease)" }
+          "prerelease=$($prerelease.ToString().ToLower())" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          if ($env:TAG_NAME -ne $expected) { throw "Tag $($env:TAG_NAME) does not match the manifest, expected $expected." }
+        shell: pwsh
+      # Copy of the module named SPSWakeUp-Module (folder, manifest and root module), the name on the gallery
+      - name: Stage the module
+        run: ./.github/scripts/stage-module.ps1 -Destination "$env:RUNNER_TEMP/module"
+        shell: pwsh
+      # Create Release with tag version, flagged as a pre-release when the manifest has a Prerelease label
+      - name: Create GitHub Release
+        if: github.event_name == 'push'
+        uses: softprops/action-gh-release@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          draft: false
+          prerelease: ${{ steps.check_tag.outputs.prerelease == 'true' }}
+          body_path: RELEASE-NOTES-MODULE.md
+          files: LICENSE
+      # Publish the module to PSGallery, -WhatIf on a manual run
+      - name: Publish to PowerShell Gallery
+        env:
+          PSGALLERYKEY: ${{ secrets.PSGALLERYKEY }}
+          WHATIF: ${{ github.event_name != 'push' }}
+        run: |
+          $path = Join-Path $env:RUNNER_TEMP 'module/SPSWakeUp-Module'
+          $whatIf = $env:WHATIF -eq 'true'
+          Publish-Module -Path $path -NuGetApiKey $env:PSGALLERYKEY -Repository PSGallery -Force -Verbose -WhatIf:$whatIf
+        shell: pwsh

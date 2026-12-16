@@ -20,7 +20,7 @@ Build script ([issue #72](https://github.com/luigilink/SPSWakeUp/issues/72)):
 
 - `build.ps1`: generates `SPSWakeUP.ps1` and `SPSWakeUp-pwsh.ps1` in `dist\` from the module and the templates in `src\Scripts`
 - `build.psd1`: explicit list of the functions embedded in each script. The build fails if a script calls a module function missing from the list
-- The version is read from the module manifest and written in the PSScriptInfo block, the help and `$spsWakeupVersion`
+- The version (`ScriptVersion` in `build.psd1`) is written in the PSScriptInfo block, the help and `$spsWakeupVersion`
 - `tests\SPSWakeUp.Build.Tests.ps1`: tests of the generated scripts (encoding, version, embedded functions, missing function)
 - `dist\` is ignored by git
 - `-WhatIf` is honored for the power plan and for `Install-SPSWakeUP` in `SPSWakeUP.ps1`
@@ -38,6 +38,14 @@ Repository layout ([issue #74](https://github.com/luigilink/SPSWakeUp/issues/74)
 - The ZIP of the release keeps the layout of 5.1.0 (`SPSWakeUP.ps1`, `SPSWakeUp-pwsh.ps1`, `README.html`, `docs\`), so the existing scheduled tasks keep working
 - `release.yml` and `docs.yml` build the scripts, then the offline documentation, in `dist\`. `pester.yml` analyzes the generated scripts with PSScriptAnalyzer and runs on `build.ps1` and `build.psd1` changes
 - `wiki\Release-Process.md` and `CONTRIBUTING.md`: the version is set once, in the module manifest
+
+Release channels ([issue #75](https://github.com/luigilink/SPSWakeUp/issues/75)):
+
+- `release.yml` is renamed `release-script.yml`: tag `v*`, same release as before (scripts, offline documentation, ZIP, GitHub release, `Publish-Script`). It fails when the tag differs from `ScriptVersion` in `build.psd1`
+- `release-module.yml`: tag `module-v*`, publishes the module as `SPSWakeUp-Module` with `Publish-Module` and creates its GitHub release from `RELEASE-NOTES-MODULE.md`. A manual run uses `-WhatIf`
+- `.github\scripts\stage-module.ps1`: copies `src\SPSWakeUp.Common` to a module named `SPSWakeUp-Module` (folder, manifest and root module), because the name published on the gallery must match
+- Separate versions: the scripts stay on 5.x (`ScriptVersion` in `build.psd1`), the module starts at `1.0.0` (`ModuleVersion` in the manifest)
+- `RELEASE-NOTES-MODULE.md`: release notes of the module
 
 ### Changed
 

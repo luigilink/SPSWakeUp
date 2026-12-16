@@ -25,7 +25,7 @@ The tests do not need SharePoint. The SharePoint and Windows cmdlets (`Get-SPWeb
 | ---- | ------- |
 | `SPSWakeUp.Common.Tests.ps1` | Module manifest, exported functions, URL discovery state, safe defaults (`-WhatIf`, required parameters) |
 | `SPSWakeUp.Functions.Tests.ps1` | Behavior of the functions (throttle limit, logs, host names, loopback check, URL discovery, proxy settings), resource cleanup and scheduled task quoting |
-| `SPSWakeUp.Build.Tests.ps1` | `build.ps1`: generated files, encoding, version, embedded functions, missing function |
+| `SPSWakeUp.Build.Tests.ps1` | `build.ps1`: generated files, encoding, version, embedded functions, missing function. `stage-module.ps1`: the staged `SPSWakeUp-Module` |
 | `SPSWakeUp.Scripts.Tests.ps1` | Generated scripts: syntax, parameters identical to the templates, no missing function, administrator check, PowerShell 7 worker settings |
 
 The script tests build the scripts in `$TestDrive`, so `dist\` is not required.
