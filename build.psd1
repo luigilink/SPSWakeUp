@@ -1,4 +1,8 @@
 ﻿@{
+    # Version written in the generated scripts. The module has its own version
+    # (ModuleVersion in src\SPSWakeUp.Common\SPSWakeUp.Common.psd1).
+    ScriptVersion = '5.1.0'
+
     # Functions embedded in each generated script (private dependencies included).
     # build.ps1 fails if a call to a module function is missing from the list.
     Scripts = @{

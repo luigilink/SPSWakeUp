@@ -10,8 +10,8 @@ $ErrorActionPreference = 'Stop'
 
 $moduleRoot = Join-Path -Path $PSScriptRoot -ChildPath 'src\SPSWakeUp.Common'
 $templateRoot = Join-Path -Path $PSScriptRoot -ChildPath 'src\Scripts'
-$version = (Import-PowerShellDataFile -Path (Join-Path -Path $moduleRoot -ChildPath 'SPSWakeUp.Common.psd1')).ModuleVersion
 $config = Import-PowerShellDataFile -Path (Join-Path -Path $PSScriptRoot -ChildPath 'build.psd1')
+$version = $config.ScriptVersion
 
 $functionFile = @{}
 foreach ($file in Get-ChildItem -Path $moduleRoot -Filter '*.ps1' -Recurse) {

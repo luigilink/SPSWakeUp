@@ -1,12 +1,13 @@
-# This is the SPSWakeUp CI Release workflow to create release from tag push
+# This is the SPSWakeUp CI Release Script workflow: the two scripts, the offline documentation and the ZIP, from a v* tag push.
+# The module has its own workflow, see release-module.yml.
 
-name: SPSWakeUp CI Release
+name: SPSWakeUp CI Release Script
 
 on:
   push:
     # Sequence of patterns matched against refs/tags
     tags:
-      - "v*" # Push events to matching v*, i.e. v1.0, v20.15.10
+      - "v*" # Push events to matching v*, i.e. v5.2.0
 
 jobs:
   build:
@@ -16,6 +17,14 @@ jobs:
       - name: Checkout code
         id: checkout_code
         uses: actions/checkout@v7
+      # The tag must match ScriptVersion of build.psd1, the version written in the scripts
+      - name: Check the tag against the script version
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          $version = (Import-PowerShellDataFile -Path ./build.psd1).ScriptVersion
+          if ($env:TAG_NAME -ne "v$version") { throw "Tag $($env:TAG_NAME) does not match ScriptVersion v$version in build.psd1." }
+        shell: pwsh
       # Generate the two scripts from src/ into dist/
       - name: Build the scripts
         run: ./build.ps1

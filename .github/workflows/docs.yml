@@ -14,7 +14,7 @@ on:
       - '.github/offline-docs/**'
       - '.github/scripts/*-offline-docs.*'
       - '.github/workflows/docs.yml'
-      - '.github/workflows/release.yml'
+      - '.github/workflows/release-script.yml'
 
 permissions:
   contents: read
@@ -42,7 +42,7 @@ jobs:
       - name: Check links and network dependencies
         run: python3 .github/scripts/check-offline-docs.py dist wiki
 
-      # Same ZIP as release.yml, not published
+      # Same ZIP as release-script.yml, not published
       - name: Create ZIP file of dist contents
         run: ( cd dist && zip -r "../SPSWakeUp-docs-check.zip" . )
 
