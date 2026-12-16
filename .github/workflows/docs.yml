@@ -8,6 +8,9 @@ on:
       - main
     paths:
       - 'wiki/**'
+      - 'src/**'
+      - 'build.ps1'
+      - 'build.psd1'
       - '.github/offline-docs/**'
       - '.github/scripts/*-offline-docs.*'
       - '.github/workflows/docs.yml'
@@ -29,15 +32,19 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y pandoc
 
+      - name: Build the scripts
+        shell: pwsh
+        run: ./build.ps1
+
       - name: Build offline documentation
-        run: .github/scripts/build-offline-docs.sh scripts "${{ github.sha }}"
+        run: .github/scripts/build-offline-docs.sh dist "${{ github.sha }}"
 
       - name: Check links and network dependencies
-        run: python3 .github/scripts/check-offline-docs.py scripts wiki
+        run: python3 .github/scripts/check-offline-docs.py dist wiki
 
       # Same ZIP as release.yml, not published
-      - name: Create ZIP file of scripts contents
-        run: ( cd scripts && zip -r "../SPSWakeUp-docs-check.zip" . )
+      - name: Create ZIP file of dist contents
+        run: ( cd dist && zip -r "../SPSWakeUp-docs-check.zip" . )
 
       - name: Check the content of the ZIP file
         run: |

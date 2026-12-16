@@ -7,8 +7,9 @@ on:
     branches:
       - main
     paths:
-      - 'scripts/**'
       - 'src/**'
+      - 'build.ps1'
+      - 'build.psd1'
       - 'tests/**'
       - 'PSScriptAnalyzerSettings.psd1'
       - '.github/workflows/pester.yml'
@@ -103,10 +104,15 @@ jobs:
         run: |
           Install-Module -Name PSScriptAnalyzer -Force -SkipPublisherCheck -Scope CurrentUser
 
+      # The scripts are generated, so they are analyzed after the build
+      - name: Build the scripts
+        shell: pwsh
+        run: ./build.ps1
+
       - name: Run PSScriptAnalyzer
         shell: pwsh
         run: |
-          $results = @('./scripts', './src') | ForEach-Object { Invoke-ScriptAnalyzer -Path $_ -Recurse -Settings ./PSScriptAnalyzerSettings.psd1 }
+          $results = @('./dist', './src') | ForEach-Object { Invoke-ScriptAnalyzer -Path $_ -Recurse -Settings ./PSScriptAnalyzerSettings.psd1 }
           if ($results) {
             $results | Format-Table -AutoSize
             Write-Error "PSScriptAnalyzer found issues"
