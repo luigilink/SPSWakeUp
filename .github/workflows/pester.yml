@@ -10,6 +10,7 @@ on:
       - 'scripts/**'
       - 'tests/**'
       - 'PSScriptAnalyzerSettings.psd1'
+      - '.github/workflows/pester.yml'
 
 # The "Publish Test Results" step creates a check run, which requires write
 # access to checks.

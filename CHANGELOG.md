@@ -32,6 +32,7 @@ Repository configuration ([issue #62](https://github.com/luigilink/SPSWakeUp/iss
 Repository configuration ([issue #63](https://github.com/luigilink/SPSWakeUp/issues/63)):
 
 - `pester.yml`: new `test-ps51` job that runs the Pester tests under Windows PowerShell 5.1, and a `permissions` block for the test results check run
+- `pester.yml` also runs when the workflow file changes
 
 SPSWakeUP.ps1 ([issue #51](https://github.com/luigilink/SPSWakeUp/issues/51)):
 
