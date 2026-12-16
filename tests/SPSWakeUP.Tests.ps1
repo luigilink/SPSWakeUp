@@ -17,7 +17,7 @@ BeforeAll {    # Validate Windows Server environment
     }
         # Import the script
     $scriptPath = Join-Path -Path $PSScriptRoot -ChildPath '..\scripts\SPSWakeUP.ps1'
-    
+
     # Mock SharePoint cmdlets to avoid dependencies
     function Get-SPWebApplication { }
     function Get-SPSite { }
@@ -27,7 +27,7 @@ BeforeAll {    # Validate Windows Server environment
     function Get-SPServiceApplication { }
     function Get-SPFarm { }
     function New-SPClaimsPrincipal { }
-    
+
     # Source the functions from the script without executing the main region
     $scriptContent = Get-Content $scriptPath -Raw
     $functionsOnly = $scriptContent -replace '(?s)#region main.*?#endregion', ''
@@ -37,7 +37,7 @@ BeforeAll {    # Validate Windows Server environment
 }
 
 Describe 'SPSWakeUP Script Structure' {
-    
+
     Context 'Script File' {
         It 'Should exist' {
             $scriptPath = Join-Path -Path $PSScriptRoot -ChildPath '..\scripts\SPSWakeUP.ps1'
@@ -101,7 +101,7 @@ Describe 'SPSWakeUP Script Structure' {
 }
 
 Describe 'Get-SPSThrottleLimit Function' {
-    
+
     Context 'CPU Detection' {
         BeforeEach {
             Mock Get-CimInstance {
@@ -148,7 +148,7 @@ Describe 'Get-SPSThrottleLimit Function' {
 }
 
 Describe 'Clear-SPSLog Function' {
-    
+
     Context 'Log Cleanup' {
         BeforeAll {
             $testPath = Join-Path -Path $TestDrive -ChildPath 'logs'
@@ -168,15 +168,15 @@ Describe 'Clear-SPSLog Function' {
             $testPath = Join-Path -Path $TestDrive -ChildPath 'logs'
             $oldLog = Join-Path -Path $testPath -ChildPath 'old.log'
             $newLog = Join-Path -Path $testPath -ChildPath 'new.log'
-            
+
             Set-Content -Path $oldLog -Value 'old'
             Set-Content -Path $newLog -Value 'new'
-            
+
             (Get-Item $oldLog).LastWriteTime = (Get-Date).AddDays(-31)
             (Get-Item $newLog).LastWriteTime = (Get-Date).AddDays(-1)
-            
+
             Clear-SPSLog -path $testPath -days 30
-            
+
             Test-Path $oldLog | Should -Be $false
             Test-Path $newLog | Should -Be $true
         }
@@ -184,7 +184,7 @@ Describe 'Clear-SPSLog Function' {
 }
 
 Describe 'Add-SPSHostEntry Function' {
-    
+
     Context 'URL Parsing' {
         BeforeAll {
             $script:hostEntries = New-Object -TypeName System.Collections.Generic.List[string]
@@ -316,7 +316,7 @@ Describe 'BackConnectionHostNames Functions' {
 }
 
 Describe 'Get-SPSSitesUrl Function' {
-    
+
     Context 'Site Collection Retrieval' {
         BeforeEach {
             Mock Get-SPWebApplication {
@@ -452,7 +452,7 @@ Describe 'Get-SPSPreferredUrl Function' {
 }
 
 Describe 'Set-SPSProxySetting Function' {
-    
+
     Context 'Parameter Validation' {
         It 'Should accept Backup action' {
             { Set-SPSProxySetting -Action 'Backup' -BackupFile "$TestDrive\proxy.json" } | Should -Not -Throw
@@ -475,7 +475,7 @@ Describe 'Set-SPSProxySetting Function' {
         It 'Should use Write-Output in Set-SPSProxySetting' {
             $scriptPath = Join-Path -Path $PSScriptRoot -ChildPath '..\scripts\SPSWakeUP.ps1'
             $content = Get-Content $scriptPath -Raw
-            
+
             # Check that the function uses Write-Output for proxy settings messages
             $content | Should -Match 'function Set-SPSProxySetting'
             $content | Should -Match 'Write-Output.*proxy'
@@ -484,33 +484,33 @@ Describe 'Set-SPSProxySetting Function' {
 }
 
 Describe 'Resource Management' {
-    
+
     Context 'COM Object Cleanup' {
         It 'Script should contain ReleaseComObject calls' {
             $scriptPath = Join-Path -Path $PSScriptRoot -ChildPath '..\scripts\SPSWakeUP.ps1'
             $content = Get-Content $scriptPath -Raw
-            
+
             $content | Should -Match 'ReleaseComObject'
         }
 
         It 'Should release COM objects in Add-SPSSheduledTask' {
             $scriptPath = Join-Path -Path $PSScriptRoot -ChildPath '..\scripts\SPSWakeUP.ps1'
             $content = Get-Content $scriptPath -Raw
-            
+
             # Extract the Add-SPSSheduledTask function
             $functionPattern = '(?s)function Add-SPSSheduledTask\s*{.*?^}'
             $regexMatch = [regex]::Match($content, $functionPattern, [System.Text.RegularExpressions.RegexOptions]::Multiline)
-            
+
             $regexMatch.Value | Should -Match 'ReleaseComObject.*TaskSvc'
         }
 
         It 'Should release COM objects in Remove-SPSSheduledTask' {
             $scriptPath = Join-Path -Path $PSScriptRoot -ChildPath '..\scripts\SPSWakeUP.ps1'
             $content = Get-Content $scriptPath -Raw
-            
+
             $functionPattern = '(?s)function Remove-SPSSheduledTask\s*{.*?^}'
             $regexMatch = [regex]::Match($content, $functionPattern, [System.Text.RegularExpressions.RegexOptions]::Multiline)
-            
+
             $regexMatch.Value | Should -Match 'ReleaseComObject.*TaskSvc'
         }
     }
@@ -519,18 +519,18 @@ Describe 'Resource Management' {
         It 'Should remove password variables after use' {
             $scriptPath = Join-Path -Path $PSScriptRoot -ChildPath '..\scripts\SPSWakeUP.ps1'
             $content = Get-Content $scriptPath -Raw
-            
+
             $content | Should -Match 'Remove-Variable.*Password'
         }
 
         It 'Should use ErrorAction SilentlyContinue on Remove-Variable for sensitive data' {
             $scriptPath = Join-Path -Path $PSScriptRoot -ChildPath '.\..\scripts\SPSWakeUP.ps1'
             $content = Get-Content $scriptPath -Raw
-            
+
             # Check that at least some Remove-Variable commands use -ErrorAction SilentlyContinue for password cleanup
             $removeVarWithErrorAction = ($content -split "`n") | Where-Object { $_ -match 'Remove-Variable.*Password.*ErrorAction\s+SilentlyContinue' }
             $removeVarWithErrorAction.Count | Should -BeGreaterThan 0
-            
+
             # Also verify password variables are being removed somewhere
             $removeVarPassword = ($content -split "`n") | Where-Object { $_ -match 'Remove-Variable.*Password' }
             $removeVarPassword.Count | Should -BeGreaterThan 0
@@ -541,26 +541,26 @@ Describe 'Resource Management' {
         It 'Should dispose runspace pool' {
             $scriptPath = Join-Path -Path $PSScriptRoot -ChildPath '..\scripts\SPSWakeUP.ps1'
             $content = Get-Content $scriptPath -Raw
-            
+
             $content | Should -Match '\$Pool\.Dispose\(\)'
         }
 
         It 'Should dispose PowerShell job pipes' {
             $scriptPath = Join-Path -Path $PSScriptRoot -ChildPath '..\scripts\SPSWakeUP.ps1'
             $content = Get-Content $scriptPath -Raw
-            
+
             $content | Should -Match '\$Job\.Pipe\.Dispose\(\)'
         }
     }
 }
 
 Describe 'Error Handling' {
-    
+
     Context 'Try-Catch Blocks' {
         It 'Should have try-catch in critical functions' {
             $scriptPath = Join-Path -Path $PSScriptRoot -ChildPath '..\scripts\SPSWakeUP.ps1'
             $content = Get-Content $scriptPath -Raw
-            
+
             # Check for try-catch blocks
             $content | Should -Match 'try\s*{'
             $content | Should -Match 'catch\s*{'
@@ -569,7 +569,7 @@ Describe 'Error Handling' {
         It 'Should have finally blocks for cleanup' {
             $scriptPath = Join-Path -Path $PSScriptRoot -ChildPath '..\scripts\SPSWakeUP.ps1'
             $content = Get-Content $scriptPath -Raw
-            
+
             $content | Should -Match 'finally\s*{'
         }
     }
@@ -578,29 +578,29 @@ Describe 'Error Handling' {
         It 'Should log errors to event log' {
             $scriptPath = Join-Path -Path $PSScriptRoot -ChildPath '..\scripts\SPSWakeUP.ps1'
             $content = Get-Content $scriptPath -Raw
-            
+
             $content | Should -Match 'Add-SPSWakeUpEvent.*EntryType.*Error'
         }
     }
 }
 
 Describe 'Security Best Practices' {
-    
+
     Context 'Credential Handling' {
         It 'Should remove password variables after use' {
             $scriptPath = Join-Path -Path $PSScriptRoot -ChildPath '..\scripts\SPSWakeUP.ps1'
             $content = Get-Content $scriptPath -Raw
-            
+
             # Verify that Remove-Variable is called for password variables
             $passwordRemovals = ([regex]::Matches($content, 'Remove-Variable.*Password')).Count
-            
+
             $passwordRemovals | Should -BeGreaterThan 0
         }
 
         It 'Should use PSCredential parameter type' {
             $scriptPath = Join-Path -Path $PSScriptRoot -ChildPath '..\scripts\SPSWakeUP.ps1'
             $content = Get-Content $scriptPath -Raw
-            
+
             $content | Should -Match 'System\.Management\.Automation\.PSCredential'
         }
     }
@@ -609,7 +609,7 @@ Describe 'Security Best Practices' {
         It 'Should verify administrator privileges' {
             $scriptPath = Join-Path -Path $PSScriptRoot -ChildPath '..\scripts\SPSWakeUP.ps1'
             $content = Get-Content $scriptPath -Raw
-            
+
             $content | Should -Match 'WindowsPrincipal.*Administrator'
         }
     }
@@ -621,10 +621,10 @@ Describe 'Code Quality' {
         It 'Should prefer Write-Output over Write-Host for pipeline support' {
             $scriptPath = Join-Path -Path $PSScriptRoot -ChildPath '..\scripts\SPSWakeUP.ps1'
             $content = Get-Content $scriptPath -Raw
-            
+
             $writeOutputCount = ([regex]::Matches($content, 'Write-Output')).Count
             $writeHostCount = ([regex]::Matches($content, 'Write-Host')).Count
-            
+
             # Write-Output should be more prevalent than Write-Host
             $writeOutputCount | Should -BeGreaterThan $writeHostCount
         }
@@ -634,7 +634,7 @@ Describe 'Code Quality' {
         It 'Should check if module is loaded before importing' {
             $scriptPath = Join-Path -Path $PSScriptRoot -ChildPath '..\scripts\SPSWakeUP.ps1'
             $content = Get-Content $scriptPath -Raw
-            
+
             $content | Should -Match 'Get-Module.*SharePointServer'
         }
     }

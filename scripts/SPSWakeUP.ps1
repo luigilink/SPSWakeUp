@@ -1038,7 +1038,7 @@ function Invoke-SPSAllSite {
         # Request Url with Invoke-WebRequest CmdLet for All Urls
         Write-Output '--------------------------------------------------------------'
         Write-Output 'Opening All sites Urls with Invoke-WebRequest, Please Wait...'
-        
+
         # Additional validation before calling Invoke-SPSWebRequest
         if ($null -ne $getSPSites -and $getSPSites.Count -gt 0) {
             $InvokeResults = Invoke-SPSWebRequest -Urls $getSPSites -throttleLimit (Get-SPSThrottleLimit)
