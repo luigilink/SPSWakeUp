@@ -56,7 +56,13 @@ jobs:
           $prerelease = $manifest.PrivateData.PSData.Prerelease
           $label = if ($prerelease) { "$($manifest.Version)-$prerelease" } else { "$($manifest.Version)" }
           "Module $($manifest.Name) $label, $($manifest.ExportedFunctions.Count) exported functions."
-          $found = Find-Module -Name $manifest.Name -Repository PSGallery -AllVersions -AllowPrerelease -ErrorAction SilentlyContinue
+          # Only "no match" means not published; any other error (gallery unreachable) fails the run
+          $found = try {
+              Find-Module -Name $manifest.Name -Repository PSGallery -AllVersions -AllowPrerelease -ErrorAction Stop
+          }
+          catch {
+              if ($_.FullyQualifiedErrorId -notlike 'NoMatchFound*') { throw }
+          }
           "On the gallery: $(if ($found) { ($found.Version -join ', ') } else { 'not published yet' })"
           if ($found.Version -contains $label) { throw "Version $label is already on the PowerShell Gallery." }
         shell: pwsh
