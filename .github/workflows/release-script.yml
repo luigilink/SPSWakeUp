@@ -17,17 +17,17 @@ jobs:
       - name: Checkout code
         id: checkout_code
         uses: actions/checkout@v7
-      # The tag must match ScriptVersion of build.psd1, the version written in the scripts
+      # The tag must match ScriptVersion of build/build.psd1, the version written in the scripts
       - name: Check the tag against the script version
         env:
           TAG_NAME: ${{ github.ref_name }}
         run: |
-          $version = (Import-PowerShellDataFile -Path ./build.psd1).ScriptVersion
-          if ($env:TAG_NAME -ne "v$version") { throw "Tag $($env:TAG_NAME) does not match ScriptVersion v$version in build.psd1." }
+          $version = (Import-PowerShellDataFile -Path ./build/build.psd1).ScriptVersion
+          if ($env:TAG_NAME -ne "v$version") { throw "Tag $($env:TAG_NAME) does not match ScriptVersion v$version in build/build.psd1." }
         shell: pwsh
       # Generate the two scripts from src/ into dist/
       - name: Build the scripts
-        run: ./build.ps1
+        run: ./build/build.ps1
         shell: pwsh
       # Generate the offline documentation from wiki/ into dist/ (README.html and docs/) so that it ships in the ZIP
       - name: Build offline documentation

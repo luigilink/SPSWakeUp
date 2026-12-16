@@ -8,8 +8,7 @@ on:
       - main
     paths:
       - 'src/**'
-      - 'build.ps1'
-      - 'build.psd1'
+      - 'build/**'
       - 'tests/**'
       - 'PSScriptAnalyzerSettings.psd1'
       - '.github/workflows/pester.yml'
@@ -107,7 +106,7 @@ jobs:
       # The scripts are generated, so they are analyzed after the build
       - name: Build the scripts
         shell: pwsh
-        run: ./build.ps1
+        run: ./build/build.ps1
 
       - name: Run PSScriptAnalyzer
         shell: pwsh

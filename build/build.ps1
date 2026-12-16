@@ -3,13 +3,14 @@ param
 (
     [Parameter()]
     [System.String]
-    $OutputPath = (Join-Path -Path $PSScriptRoot -ChildPath 'dist')
+    $OutputPath = (Join-Path -Path (Split-Path -Path $PSScriptRoot -Parent) -ChildPath 'dist')
 )
 
 $ErrorActionPreference = 'Stop'
 
-$moduleRoot = Join-Path -Path $PSScriptRoot -ChildPath 'src\SPSWakeUp.Common'
-$templateRoot = Join-Path -Path $PSScriptRoot -ChildPath 'src\Scripts'
+$repoRoot = Split-Path -Path $PSScriptRoot -Parent
+$moduleRoot = Join-Path -Path $repoRoot -ChildPath 'src\SPSWakeUp.Common'
+$templateRoot = Join-Path -Path $repoRoot -ChildPath 'src\Scripts'
 $config = Import-PowerShellDataFile -Path (Join-Path -Path $PSScriptRoot -ChildPath 'build.psd1')
 $version = $config.ScriptVersion
 
