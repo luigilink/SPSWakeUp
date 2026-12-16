@@ -42,10 +42,15 @@ Repository layout ([issue #74](https://github.com/luigilink/SPSWakeUp/issues/74)
 Release channels ([issue #75](https://github.com/luigilink/SPSWakeUp/issues/75)):
 
 - `release.yml` is renamed `release-script.yml`: tag `v*`, same release as before (scripts, offline documentation, ZIP, GitHub release, `Publish-Script`). It fails when the tag differs from `ScriptVersion` in `build.psd1`
-- `release-module.yml`: tag `module-v*`, publishes the module as `SPSWakeUp-Module` with `Publish-Module` and creates its GitHub release from `RELEASE-NOTES-MODULE.md`. A manual run uses `-WhatIf`
+- `release-module.yml`: tag `module-v*`, publishes the module as `SPSWakeUp-Module` with `Publish-Module` and creates its GitHub release from `RELEASE-NOTES-MODULE.md`. A manual run validates the staged module and checks that the version is not on the gallery, without publishing
 - `.github\scripts\stage-module.ps1`: copies `src\SPSWakeUp.Common` to a module named `SPSWakeUp-Module` (folder, manifest and root module), because the name published on the gallery must match. It rejects a name with a path separator, a staging folder that contains or is inside the source, and resolves a relative destination
 - Separate versions: the scripts stay on 5.x (`ScriptVersion` in `build.psd1`), the module starts at `1.0.0` with the `preview` label (`ModuleVersion` and `Prerelease` in the manifest)
 - `RELEASE-NOTES-MODULE.md`: release notes of the module
+
+Module publication ([issue #76](https://github.com/luigilink/SPSWakeUp/issues/76)):
+
+- `release-module.yml`: the manual run no longer uses `Publish-Module -WhatIf`, which fails while building the package. It validates the staged manifest and fails when the version is already on the gallery
+- `wiki\Release-Process.md`: scope of the API key and the download counts of the two channels
 
 ### Changed
 
