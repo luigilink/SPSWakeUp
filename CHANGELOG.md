@@ -27,6 +27,12 @@ Build script ([issue #72](https://github.com/luigilink/SPSWakeUp/issues/72)):
 - `-WhatIf` is honored for the power plan and for `Install-SPSWakeUP` in `SPSWakeUP.ps1`
 - `SPSWakeUp-pwsh.ps1` checks the Admin URLs before disabling the proxy settings and ignores invalid host names of the JSON file
 
+Tests ([issue #73](https://github.com/luigilink/SPSWakeUp/issues/73)):
+
+- `tests\SPSWakeUp.Functions.Tests.ps1`: the function tests run against the module (SharePoint and Windows cmdlets are stubbed in the module scope, so they also run on macOS and Linux). `Set-SPSProxySetting` no longer touches the registry of the test machine
+- `tests\SPSWakeUp.Scripts.Tests.ps1`: tests of the generated scripts (syntax, parameters identical to the templates, every called module function is embedded)
+- `SPSWakeUP.Tests.ps1` and `SPSWakeUp-pwsh.Tests.ps1` are removed, they parsed `scripts\`. The Windows PowerShell 5.1 job and the PSScriptAnalyzer job are kept
+
 ## [5.1.0] - 2026-12-16
 
 ### Added
