@@ -8,7 +8,7 @@ This page is for contributors and for administrators who want to choose between 
 |---|---|---|
 | For | Running the warm-up on a WFE server, as a scheduled task | Calling the functions from your own scripts |
 | Contains | The orchestration (actions, parameters, scheduled task) and every function it needs | The 22 public functions only |
-| Install | Download the ZIP of the release or `Install-Script SPSWakeUP` | `Install-Module SPSWakeUp-Module -AllowPrerelease` |
+| Install | Download the ZIP of the release or `Install-Script SPSWakeUP, SPSWakeUp-pwsh` (both: the launcher starts the PowerShell 7 worker only if it is next to it) | `Install-Module SPSWakeUp-Module -AllowPrerelease` |
 | Release tag | `vX.Y.Z` (5.x) | `module-vX.Y.Z` (1.0.0 preview) |
 | Offline servers | Everything is in the ZIP, see [Install without Internet](Install-without-Internet) | Needs the module files on the server |
 
