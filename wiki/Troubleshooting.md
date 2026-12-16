@@ -4,7 +4,7 @@
 
 | Source | What it holds |
 |---|---|
-| Transcript `SPSWakeUP_script_<date>.log` | The full output of a run started with `-Transcript $true`, including the output of the PowerShell 7 worker. Written in the script folder. |
+| Transcripts `SPSWakeUP_script_<date>.log` and `SPSWakeUP-pwsh_<date>.log` | The output of a run started with `-Transcript $true`: the first log is the launcher (Windows PowerShell 5.1), the second one the PowerShell 7 worker, which has its own transcript. Written in the script folder. |
 | Event log `SPSWakeUp` | One entry for each error and one summary for each run. The **source** tells the step (`SPSWakeUP`, `Invoke-SPSAllSite`, `Invoke-SPSAdminSite`, `Invoke-SPSAdminWarmUp`, `Invoke-SPSWebRequest`, `Add-SPSSheduledTask`, `Remove-SPSSheduledTask`, `Initialize Module`, `Server MinRole`). |
 | Task Scheduler | `SharePoint` folder, task `SPSWakeUP`: last run time and last result. |
 | `SPSWakeUp_urls.json` | The URLs collected by the last run (phase 1). |

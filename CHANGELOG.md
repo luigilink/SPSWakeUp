@@ -62,6 +62,10 @@ Module publication ([issue #76](https://github.com/luigilink/SPSWakeUp/issues/76
 - Progress messages use `Write-Information` instead of `Write-Output` in the module and in the scripts ([issue #81](https://github.com/luigilink/SPSWakeUp/issues/81)). They no longer mix with the values returned by the functions. The scripts show them by default, so the console and the transcript are unchanged. `-InformationAction SilentlyContinue` hides them and `SPSWakeUP.ps1` passes it on to `SPSWakeUp-pwsh.ps1`. When the module is imported, add `-InformationAction Continue` to see them
 - `SPSWakeUp-pwsh.ps1`, `Clear-SPSLog`, `Clear-HostsFileCopy` and `Invoke-SPSAdminWarmUp` use `[CmdletBinding()]`
 
+### Fixed
+
+- `SPSWakeUP.ps1 -Transcript $true` passes `-Transcript` to `SPSWakeUp-pwsh.ps1` ([issue #87](https://github.com/luigilink/SPSWakeUp/issues/87)). The transcript of Windows PowerShell 5.1 does not record the child process, so the warm-up output was missing from the log. The worker now writes its own `SPSWakeUP-pwsh_<date>.log` in the script folder
+
 ## [5.1.0] - 2026-12-16
 
 ### Added

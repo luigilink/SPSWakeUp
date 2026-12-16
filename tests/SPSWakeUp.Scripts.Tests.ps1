@@ -91,6 +91,10 @@ Describe 'SPSWakeUP.ps1' {
         ([regex]::Matches($content, '-InputJsonPath `\"\$jsonPath`\"\$informationArgs')).Count | Should -Be 2
     }
 
+    It 'Passes -Transcript on to the warm-up script' {
+        $content | Should -Match '(?s)if \(\$Transcript\)\s*{\s*\$informationArgs \+= .\s*-Transcript:\$true.'
+    }
+
     It 'Honors -WhatIf for the power plan change' {
         $content | Should -Match 'ShouldProcess\([^)]*\)\)\s*{\s*Start-Process[^\r\n]*powercfg'
     }

@@ -131,6 +131,11 @@ else {
     $InformationPreference = 'Continue'
 }
 
+# The transcript of this process does not record the child process: the worker writes its own
+if ($Transcript) {
+    $informationArgs += ' -Transcript:$true'
+}
+
 # Clear the host console
 Clear-Host
 
