@@ -17,7 +17,7 @@
         }
         else {
             if ($PSCmdlet.ShouldProcess('DisableLoopbackCheck', 'Remove registry value')) {
-                Write-Output 'Removing DisableLoopbackCheck...'
+                Write-Information 'Removing DisableLoopbackCheck...'
                 Remove-ItemProperty -Path $lsaPath                 -Name 'DisableLoopbackCheck' -Force -ErrorAction Stop            }
         }
     }

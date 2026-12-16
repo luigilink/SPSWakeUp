@@ -1,4 +1,5 @@
 ﻿function Clear-SPSLog {
+    [CmdletBinding()]
     param
     (
         [Parameter(Mandatory = $true)]
@@ -20,9 +21,9 @@
         }
 
         if ($files) {
-            Write-Output "Cleaning log files in $path ..."
+            Write-Information "Cleaning log files in $path ..."
             foreach ($file in $files) {
-                Write-Output "Deleting file $file ..."
+                Write-Information "Deleting file $file ..."
                 Remove-Item $file.FullName | Out-Null
             }
         }

@@ -33,6 +33,11 @@ Tests ([issue #73](https://github.com/luigilink/SPSWakeUp/issues/73)):
 - `tests\SPSWakeUp.Scripts.Tests.ps1`: tests of the generated scripts (syntax, parameters identical to the templates, every called module function is embedded)
 - `SPSWakeUP.Tests.ps1` and `SPSWakeUp-pwsh.Tests.ps1` are removed, they parsed `scripts\`. The Windows PowerShell 5.1 job and the PSScriptAnalyzer job are kept
 
+### Changed
+
+- Progress messages use `Write-Information` instead of `Write-Output` in the module and in the scripts ([issue #81](https://github.com/luigilink/SPSWakeUp/issues/81)). They no longer mix with the values returned by the functions. The scripts show them by default, so the console and the transcript are unchanged. `-InformationAction SilentlyContinue` hides them and `SPSWakeUP.ps1` passes it on to `SPSWakeUp-pwsh.ps1`. When the module is imported, add `-InformationAction Continue` to see them
+- `SPSWakeUp-pwsh.ps1`, `Clear-SPSLog`, `Clear-HostsFileCopy` and `Invoke-SPSAdminWarmUp` use `[CmdletBinding()]`
+
 ## [5.1.0] - 2026-12-16
 
 ### Added

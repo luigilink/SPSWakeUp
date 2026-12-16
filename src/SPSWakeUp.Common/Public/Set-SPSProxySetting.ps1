@@ -26,7 +26,7 @@
                     Select-Object AutoConfigURL, ProxyEnable, ProxyServer, ProxyOverride
 
                     $proxySettings | ConvertTo-Json | Out-File -FilePath $BackupFile -Encoding UTF8
-                    Write-Output "Proxy settings backed up to $BackupFile"
+                    Write-Information "Proxy settings backed up to $BackupFile"
                 }
                 catch {
                     $catchMessage = @"
@@ -48,7 +48,7 @@ Exception: $($_.Exception.Message)
                             Remove-ItemProperty -Path $regPath -Name $itemProperty -ErrorAction SilentlyContinue
                         }
                     }
-                    Write-Output 'All proxy settings disabled.'
+                    Write-Information 'All proxy settings disabled.'
                 }
                 catch {
                     $catchMessage = @"
@@ -83,7 +83,7 @@ Exception: $($_.Exception.Message)
                         else {
                             Remove-ItemProperty -Path $regPath -Name ProxyOverride -ErrorAction SilentlyContinue
                         }
-                        Write-Output "Proxy settings restored from $BackupFile"
+                        Write-Information "Proxy settings restored from $BackupFile"
                     }
                     catch {
                         $catchMessage = @"
@@ -96,7 +96,7 @@ Exception: $($_.Exception.Message)
                 }
             }
             else {
-                Write-Output "Backup file not found at $BackupFile"
+                Write-Information "Backup file not found at $BackupFile"
             }
         }
     }

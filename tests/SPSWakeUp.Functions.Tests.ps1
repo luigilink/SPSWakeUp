@@ -69,6 +69,18 @@ Describe 'Clear-SPSLog' {
         $newLog | Should -Exist
         $otherFile | Should -Exist
     }
+
+    It 'Reports its progress on the information stream, not on the output' {
+        $logPath = Join-Path -Path $TestDrive -ChildPath 'progress'
+        $null = New-Item -Path $logPath -ItemType Directory
+        $oldLog = Join-Path -Path $logPath -ChildPath 'old.log'
+        Set-Content -Path $oldLog -Value 'x'
+        (Get-Item $oldLog).LastWriteTime = (Get-Date).AddDays(-31)
+
+        $output = Clear-SPSLog -path $logPath -days 30 -InformationAction SilentlyContinue 6>&1
+        $output | Should -BeOfType System.Management.Automation.InformationRecord
+        $output.MessageData | Should -Contain "Deleting file $oldLog ..."
+    }
 }
 
 Describe 'Get-SPSHostName' {
@@ -100,7 +112,7 @@ Describe 'BackConnectionHostNames' {
         $module = 'SPSWakeUp.Common'
         Mock Add-SPSWakeUpEvent { } -ModuleName $module
         Mock Write-Warning { } -ModuleName $module
-        Mock Write-Output { } -ModuleName $module
+        Mock Write-Information { } -ModuleName $module
         Mock New-ItemProperty { } -ModuleName $module
         Mock Remove-ItemProperty { } -ModuleName $module
     }
@@ -320,7 +332,8 @@ Describe 'Set-SPSProxySetting' {
     }
 
     It 'Reports a missing backup file' {
-        Set-SPSProxySetting -Action 'Restore' -BackupFile (Join-Path $TestDrive 'missing.json') | Should -Match 'not found'
+        $info = Set-SPSProxySetting -Action 'Restore' -BackupFile (Join-Path $TestDrive 'missing.json') -InformationAction SilentlyContinue 6>&1
+        $info.MessageData | Should -Match 'not found'
     }
 }
 

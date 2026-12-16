@@ -33,11 +33,11 @@
         $TaskFolder = $TaskSvc.GetFolder($TaskPath) # Attempt to get the task folder
     }
     catch {
-        Write-Output "Task folder '$TaskPath' does not exist. Creating folder..."
+        Write-Information "Task folder '$TaskPath' does not exist. Creating folder..."
         $RootFolder = $TaskSvc.GetFolder('\') # Get the root folder
         $RootFolder.CreateFolder($TaskPath) # Create the missing task folder
         $TaskFolder = $TaskSvc.GetFolder($TaskPath) # Get the newly created folder
-        Write-Output "Successfully created task folder '$TaskPath'"
+        Write-Information "Successfully created task folder '$TaskPath'"
     }
 
     # Retrieve the scheduled task
@@ -51,8 +51,8 @@
         Remove-Variable UserName, Password -ErrorAction SilentlyContinue
     }
     else {
-        Write-Output '--------------------------------------------------------------'
-        Write-Output "Adding '$TaskName' script in Task Scheduler Service ..."
+        Write-Information '--------------------------------------------------------------'
+        Write-Information "Adding '$TaskName' script in Task Scheduler Service ..."
 
         # Get credentials for Task Schedule
         $TaskAuthor = ([Security.Principal.WindowsIdentity]::GetCurrent()).Name # Author of the task
@@ -104,7 +104,7 @@
         try {
             # Register the task
             $TaskFolder.RegisterTaskDefinition($TaskName, $TaskSchd, 6, $TaskUser, $TaskUserPwd, 1)
-            Write-Output "Successfully added '$TaskName' script in Task Scheduler Service"
+            Write-Information "Successfully added '$TaskName' script in Task Scheduler Service"
             Add-SPSWakeUpEvent -Message "Successfully added '$TaskName' script in Task Scheduler Service" -Source 'Add-SPSSheduledTask' -EntryType 'Information'
         }
         catch {

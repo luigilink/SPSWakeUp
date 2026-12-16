@@ -68,6 +68,7 @@
     https://spjc.fr/
     https://github.com/luigilink/spswakeup
 #>
+[CmdletBinding()]
 param
 (
     [Parameter(Position = 1)]
@@ -86,6 +87,11 @@ param
 
 #region Initialization
 $spsWakeupVersion = '{{Version}}'
+
+# Progress messages use the information stream: shown unless -InformationAction says otherwise
+if (-not $PSBoundParameters.ContainsKey('InformationAction')) {
+    $InformationPreference = 'Continue'
+}
 
 Clear-Host
 
@@ -115,17 +121,17 @@ Import-Module -Name (Join-Path -Path (Split-Path -Path $PSScriptRoot -Parent) -C
 #endregion
 
 #region main
-Write-Output '======================================================'
-Write-Output "SPSWakeUp-WarmUp v$spsWakeupVersion - SharePoint warm-up"
-Write-Output "Action     : $Action"
-Write-Output "Input JSON : $InputJsonPath"
-Write-Output '======================================================'
+Write-Information '======================================================'
+Write-Information "SPSWakeUp-WarmUp v$spsWakeupVersion - SharePoint warm-up"
+Write-Information "Action     : $Action"
+Write-Information "Input JSON : $InputJsonPath"
+Write-Information '======================================================'
 
 # Read and validate JSON
 try {
     $jsonData = Get-Content -Path $InputJsonPath -Raw -Encoding UTF8 | ConvertFrom-Json
-    Write-Output "JSON generated at : $($jsonData.GeneratedAt)"
-    Write-Output "JSON action       : $($jsonData.Action)"
+    Write-Information "JSON generated at : $($jsonData.GeneratedAt)"
+    Write-Information "JSON action       : $($jsonData.Action)"
 }
 catch {
     Write-Error "Failed to read JSON file: $InputJsonPath. Exception: $($_.Exception.Message)"
@@ -172,8 +178,8 @@ switch ($Action) {
             $hostIPV4Addr      = '127.0.0.1'
             $hostFileNeedsBackup = $true
 
-            Write-Output '--------------------------------------------------------------'
-            Write-Output 'Adding Web Application / HSNC entries to HOSTS file ...'
+            Write-Information '--------------------------------------------------------------'
+            Write-Information 'Adding Web Application / HSNC entries to HOSTS file ...'
 
             foreach ($hostEntry in $hostEntries) {
                 $hostEntryIsPresent = Select-String -Path $hostsFile -Pattern ([regex]::Escape($hostEntry)) -Quiet
@@ -187,7 +193,7 @@ switch ($Action) {
                         Write-Warning "$hostEntry cannot be added to HOSTS file - only standard port (80/443) web applications are supported."
                     }
                     else {
-                        Write-Output "Adding $hostEntry to HOSTS file"
+                        Write-Information "Adding $hostEntry to HOSTS file"
                         Add-Content -Path $hostsFile -Value "$hostIPV4Addr `t $hostEntry"
                     }
                 }
@@ -204,8 +210,8 @@ switch ($Action) {
 
         # Warm up all site collections
         if ($siteUrls.Count -gt 0) {
-            Write-Output '--------------------------------------------------------------'
-            Write-Output "Opening $($siteUrls.Count) site collection URL(s) with Invoke-WebRequest (ThrottleLimit: $throttle), Please Wait..."
+            Write-Information '--------------------------------------------------------------'
+            Write-Information "Opening $($siteUrls.Count) site collection URL(s) with Invoke-WebRequest (ThrottleLimit: $throttle), Please Wait..."
 
             # Establish a web session via the authentication URL
             $webSession  = $null
@@ -213,7 +219,7 @@ switch ($Action) {
 
             if (-not [string]::IsNullOrWhiteSpace($authUrl)) {
                 try {
-                    Write-Output "Getting web session from: $authUrl"
+                    Write-Information "Getting web session from: $authUrl"
                     $webSession = Get-SPSAuthWebSession -AuthUrl $authUrl -UserAgent $psUserAgent
                 }
                 catch {
@@ -227,10 +233,10 @@ switch ($Action) {
 
             foreach ($result in $invokeResults) {
                 if ($null -ne $result.Url) {
-                    Write-Output '-----------------------------------'
-                    Write-Output "| Url    : $($result.Url)"
-                    Write-Output "| Time   : $($result.'Time(s)') seconds"
-                    Write-Output "| Status : $($result.Status)"
+                    Write-Information '-----------------------------------'
+                    Write-Information "| Url    : $($result.Url)"
+                    Write-Information "| Time   : $($result.'Time(s)') seconds"
+                    Write-Information "| Status : $($result.Status)"
                 }
             }
 
@@ -262,7 +268,7 @@ switch ($Action) {
                 $outputMessage += ("`r`n" + "| $($w3wpProc.CreationDate) | $memMB MB | $appPoolName")
             }
 
-            Write-Output $outputMessage
+            Write-Information $outputMessage
             Add-SPSWakeUpEvent -Message $outputMessage -Source 'Invoke-SPSAllSite' -EntryType 'Information'
         }
         else {

@@ -11,8 +11,8 @@
         $UserName
     )
 
-    Write-Output '--------------------------------------------------------------'
-    Write-Output "Add Read Access to $UserName for All Web Applications ..."
+    Write-Information '--------------------------------------------------------------'
+    Write-Information "Add Read Access to $UserName for All Web Applications ..."
     foreach ($url in $Urls) {
         try {
             $webapp = [Microsoft.SharePoint.Administration.SPWebApplication]::Lookup("$url")
@@ -27,21 +27,21 @@
                 else {
                     $user = $UserName
                 }
-                Write-Output "Checking Read access for $user account to $url..."
+                Write-Information "Checking Read access for $user account to $url..."
                 [Microsoft.SharePoint.Administration.SPPolicyCollection]$policies = $webapp.Policies
                 $policyExist = $policies | Where-Object -FilterScript {
                     $_.Displayname -eq 'SPSWakeUP Account'
                 }
 
                 if (-not ($policyExist)) {
-                    Write-Output "Applying Read access for $user account to $url..."
+                    Write-Information "Applying Read access for $user account to $url..."
                     [Microsoft.SharePoint.Administration.SPPolicy]$policy = $policies.Add($user, $displayName)
                     $policyRole = $webApp.PolicyRoles.GetSpecialRole([Microsoft.SharePoint.Administration.SPPolicyRoleType]::FullRead)
                     if ($null -ne $policyRole) {
                         $policy.PolicyRoleBindings.Add($policyRole)
                     }
                     $webapp.Update()
-                    Write-Output "Done Applying Read access for `"$user`" account to `"$url`""
+                    Write-Information "Done Applying Read access for `"$user`" account to `"$url`""
                 }
             }
         }

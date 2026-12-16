@@ -54,6 +54,23 @@ Describe 'URL discovery state' {
     }
 }
 
+Describe 'Output streams' {
+    It 'Does not use Write-Output for progress messages' {
+        $sources = Get-ChildItem -Path (Join-Path $PSScriptRoot '..\src\SPSWakeUp.Common') -Recurse -Filter '*.ps1'
+        $sources | Select-String -Pattern 'Write-Output|Write-Host' | Should -BeNullOrEmpty
+    }
+
+    It 'Lets the caller silence <Name> with -InformationAction' -ForEach @(
+        @{ Name = 'Clear-SPSLog' }
+        @{ Name = 'Clear-HostsFileCopy' }
+        @{ Name = 'Invoke-SPSAdminWarmUp' }
+        @{ Name = 'Invoke-SPSAdminSite' }
+        @{ Name = 'Invoke-SPSAllSite' }
+    ) {
+        (Get-Command -Name $Name).Parameters.ContainsKey('InformationAction') | Should -BeTrue
+    }
+}
+
 Describe 'Safe defaults' {
     It 'Supports -WhatIf on <Name>' -ForEach @(
         @{ Name = 'Disable-IEFirstRun' }

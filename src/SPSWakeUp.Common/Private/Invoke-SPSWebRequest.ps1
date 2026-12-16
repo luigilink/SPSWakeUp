@@ -85,7 +85,7 @@ Exception: $($_.Exception.Message)
         # Use the scheme that IIS actually listens on locally (SSL offloading aware)
         $authentBaseUrl = Get-SPSPreferredUrl -WebApplication $webApp -Zone 'Default' -OriginalUrl $webApp.GetResponseUri('Default').AbsoluteUri
         $authentUrl = ("$($authentBaseUrl)" + '_windows/default.aspx?ReturnUrl=/_layouts/15/Authenticate.aspx?Source=%2f')
-        Write-Output "Getting webSession by opening $($authentUrl) with Invoke-WebRequest"
+        Write-Information "Getting webSession by opening $($authentUrl) with Invoke-WebRequest"
         Invoke-WebRequest -Uri $authentUrl `
             -SessionVariable webSession `
             -UseDefaultCredentials `
