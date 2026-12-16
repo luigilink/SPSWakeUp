@@ -26,6 +26,11 @@ Wiki Documentation in repository - Rewrite:
 - wiki\Getting-Started.md
 - wiki\Usage.md
 
+README.md - Lighten ([issue #58](https://github.com/luigilink/SPSWakeUp/issues/58)):
+
+- Keep the description, the notices and the quick links
+- Remove the requirements, the architecture and the PowerShell Gallery sections, now in the wiki
+
 ### Removed
 
 Wiki Documentation in repository - Replace by wiki\Legacy-versions.md:
