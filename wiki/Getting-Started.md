@@ -1,47 +1,51 @@
 # Getting Started
 
-## Prerequisites
+This page installs SPSWakeUp on a Web Front End server and registers the scheduled task. Read [Prerequisites](Prerequisites) first.
 
-- PowerShell 5.0 or later
-- PowerShell 7.x (optional, recommended for warm-up worker script)
-- Administrative privileges on the SharePoint Server
-- Install and run the script on SharePoint Web Front End (WFE) servers
-- Do not install or run the script on servers with the Search MinRole
+## Download
 
-## Installation
+Two ways:
 
-### Download the latest release
-
-[Download the release from Github](https://github.com/luigilink/SPSWakeUp/releases/latest) and unzip to a directory on your SharePoint Server.
-
-Ensure these files are present in the same folder:
-
-- `SPSWakeUP.ps1`
-- `SPSWakeUp-pwsh.ps1`
-
-[Download the release from PSGallery](https://www.powershellgallery.com/packages/SPSWakeUP) Alternatively, you can install the script directly from the PowerShell Gallery by running:
+- **GitHub release**: [download the ZIP of the latest release](https://github.com/luigilink/SPSWakeUp/releases/latest) and extract it in a folder of the server, for example `E:\SCRIPT\SPSWakeUp\`. Use this way on a server without Internet access (see [Install without Internet access](Install-without-Internet)).
+- **PowerShell Gallery**: install the two scripts.
 
 ```powershell
 Install-Script -Name SPSWakeUP -Verbose
 Install-Script -Name SPSWakeUp-pwsh -Verbose
 ```
 
-`SPSWakeUP.ps1` remains the main entrypoint. If `pwsh` is available, it delegates warm-up requests to `SPSWakeUp-pwsh.ps1`; otherwise it uses a PowerShell 5.1 fallback flow.
+Both scripts must be in the **same folder**:
 
-### Install the script in TaskScheduler
+- `SPSWakeUP.ps1`
+- `SPSWakeUp-pwsh.ps1`
 
-Run this install action from a WFE server only (not from a Search MinRole server).
+`SPSWakeUP.ps1` is the entry point. If PowerShell 7 is installed, it hands the web requests to `SPSWakeUp-pwsh.ps1`. Otherwise it uses its own PowerShell 5.1 flow.
 
-Run the script with the following command:
+## Install the scheduled task
+
+Open **Windows PowerShell 5.1 as administrator** on a WFE server and run:
 
 ```powershell
-.\SPSWakeUp.ps1 -Action Install -InstallAccount (Get-Credential)
+.\SPSWakeUP.ps1 -Action Install -InstallAccount (Get-Credential)
 ```
 
-## Next Step
+The account is validated against Active Directory. Then the script:
 
-For the next steps, go to the [Usage](./Usage) page.
+- creates the scheduled task `SPSWakeUP` in the `SharePoint` folder of the Task Scheduler;
+- adds a **Full Read** user policy named `SPSWakeUP Account` on every web application except Central Administration, so that the account can open the sites.
 
-## Change log
+The task runs with the highest privileges and has three triggers: every day at 06:00, 10 minutes after the server starts, and 20 seconds after an IIS reset (event 3201). See [How it works](How-it-works#scheduled-task).
 
-A full list of changes in each version can be found in the [change log](https://github.com/luigilink/SPSWakeUp/blob/main/CHANGELOG.md).
+## First run
+
+Start the task from the Task Scheduler, or run the script in an elevated Management Shell:
+
+```powershell
+.\SPSWakeUP.ps1 -Transcript:$true
+```
+
+Then check the result in the transcript log and in the `SPSWakeUp` event log (see [Troubleshooting](Troubleshooting)).
+
+## Next step
+
+Go to the [Usage](Usage) page for all the parameters.

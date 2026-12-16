@@ -1,82 +1,41 @@
-# SPSWakeUp Features
+# Features
 
-**Hybrid PowerShell Execution**:
+## Warm-up
 
-- `SPSWakeUP.ps1` orchestrates collection and execution.
-- `SPSWakeUp-pwsh.ps1` handles warm-up requests when PowerShell 7.x is available.
-- Automatic fallback to PowerShell 5.1 warm-up flow when PowerShell 7.x is not installed.
+- **Site collections**: opens every site collection of every web application, with parallel `Invoke-WebRequest` calls.
+- **Web applications and HSNC**: opens the web applications and the host-named site collections.
+- **Central Administration**: opens the home page, the main administration pages (health reports, servers, web applications, service applications, monitoring, backup, security, upgrade and migration, apps, general settings) and the management page of each service application.
+- **Authentication**: Windows authentication (Claims, NTLM, Kerberos) and forms-based authentication (FBA). The first request opens a web session that the next requests reuse.
+- **Output cache**: warming the pages fills the output cache of the publishing sites.
+- **SSL offloading**: the scheme (HTTP or HTTPS) comes from the real IIS bindings of the zone, not from the public URL. See [How it works](How-it-works#url-scheme-and-ssl-offloading).
 
-**Recommended Server Role**:
+## Execution
 
-- Install and run SPSWakeUp on SharePoint Web Front End (WFE) servers.
-- Do not install or run SPSWakeUp on servers using the Search MinRole.
+- **Two execution paths**: `SPSWakeUp-pwsh.ps1` (PowerShell 7) when `pwsh` is installed, the PowerShell 5.1 flow of `SPSWakeUP.ps1` otherwise.
+- **Throttling**: the number of parallel requests follows the CPU count of the server (10 threads from 8 logical CPUs, otherwise twice the CPU count).
+- **Admin rights check**: the script stops when it does not run elevated.
+- **MinRole check**: the script stops on a server with the Search MinRole.
 
-**Logging**:
+## Scheduled task
 
-- Log script results in log file,
-- Cleaning log files after 30 days (can be set with xml input file).
+- Installed and removed by the script (`-Action Install` and `-Action Uninstall`).
+- Triggers: daily, at startup and after an IIS reset. See [How it works](How-it-works#scheduled-task).
+- The account gets a Full Read user policy on the web applications.
 
-**Warm-Up SharePoint Sites**:
+## Server settings
 
-- Wakes up all site collections, web applications, and host-named site collections in a SharePoint environment.
-- Uses multi-threading with `Invoke-WebRequest` to optimize warm-up performance.
+- HOSTS entries to `127.0.0.1` for the web applications and HSNC, with a backup of the file and a cleanup of the old backups (the 10 most recent are kept).
+- Loopback check disabled.
+- Internet Explorer first-run wizard disabled for the account.
+- Proxy settings disabled during the run, then restored.
+- Windows power plan set to High Performance.
 
-**Central Administration Support**:
+See [Prerequisites](Prerequisites#what-spswakeup-changes-on-the-server) for the full list.
 
-- Includes functionality to warm up Central Administration sites and related administration pages.
+## Reporting and logs
 
-**Task Scheduler Integration**:
+- **Event log**: a dedicated `SPSWakeUp` Windows event log, with a source for each step.
+- **Memory report**: after the warm-up, the memory used by each `w3wp.exe` process is reported with its application pool name.
+- **Transcript**: optional PowerShell transcript in the script folder. The `.log` files older than 30 days are deleted at the end of a transcript run.
 
-- Automates the warm-up process by creating scheduled tasks using `Add-SPSSheduledTask`.
-- Supports daily, startup, and IIS reset triggers for task execution.
-
-**HOSTS File Management**:
-
-- Adds SharePoint web application URLs to the system `HOSTS` file for local resolution.
-- Creates backups of the `HOSTS` file and cleans up old backup files.
-
-**Loopback Check Management**:
-
-- Disables the Windows loopback check to prevent authentication issues during warm-up.
-
-**SharePoint User Policy Management**:
-
-- Adds read access for a specified user account to all web applications.
-
-**Resource Monitoring**:
-
-- Reports memory usage for each SharePoint worker process (`w3wp.exe`) after the warm-up.
-
-**Error Logging and Event Logging**:
-
-- Logs errors and events to the Windows Event Log under a custom log source (`SPSWakeUp`).
-- Provides detailed error handling and reporting for troubleshooting.
-
-**SharePoint Version Detection**:
-
-- Detects the installed SharePoint version and adjusts behavior accordingly (e.g., loading the appropriate PowerShell module or Snapin).
-
-**Transcript Logging**:
-
-- Supports PowerShell transcript logging for detailed execution logs.
-
-**Compatibility**:
-
-- Designed for SharePoint Server Subscription Edition.
-- Supports mixed execution models with PowerShell 5.1 and PowerShell 7.x.
-
-**Customizable Throttling**:
-
-- Dynamically determines the throttle limit for multi-threaded requests based on the system's CPU configuration.
-
-**Cleanup Utilities**:
-
-- Includes functions to clean up old log files and backup files to maintain a clean environment.
-
-**Error Handling**:
-
-- Provides robust error handling for operations like scheduled task creation, web requests, and SharePoint object retrieval.
-
-**Administrator Privileges Check**:
-
-- Ensures the script is executed with administrator rights for proper functionality.
+See [Troubleshooting](Troubleshooting).

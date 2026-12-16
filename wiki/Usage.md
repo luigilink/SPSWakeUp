@@ -1,82 +1,68 @@
-# Usage Guide for `SPSWakeUp.ps1`
+# Usage
 
-## Overview
-
-`SPSWakeUp.ps1` is a PowerShell script designed to wake up SharePoint sites by sending HTTP requests to their URLs. This ensures that the sites are preloaded into memory, reducing the initial load time for users.
-
-The script can use two execution paths:
-
-- PowerShell 7.x path via `SPSWakeUp-pwsh.ps1` (preferred when available).
-- PowerShell 5.1 fallback path when `pwsh` is not installed.
-
-## Prerequisites
-
-- PowerShell 5.1 or later.
-- PowerShell 7.x (optional but recommended).
-- Run from a SharePoint Web Front End (WFE) server.
-- Do not run from a server with the Search MinRole.
-- Necessary permissions to access the SharePoint sites.
-- Ensure scripts are placed in the same directory and accessible by the user:
-  - `SPSWakeUP.ps1`
-  - `SPSWakeUp-pwsh.ps1`
+All the commands run in an **elevated** Windows PowerShell 5.1, from the folder that holds `SPSWakeUP.ps1` and `SPSWakeUp-pwsh.ps1`.
 
 ## Parameters
 
-The script supports the following parameters:
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `-Action` | `Install`, `Uninstall`, `Default`, `AdminSitesOnly` | `Default` | What the script does. See the table below. |
+| `-InstallAccount` | `PSCredential` | none | Account of the scheduled task. Required with `-Action Install`. |
+| `-Transcript` | `Boolean` | `$false` | Writes a PowerShell transcript in the script folder. |
 
-| Parameter         | Description                                                                                                                                                                                                                                                                                                                                                                    |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `-Action`         | (Optional) Use the Action parameter equal to Install if you want to add the warmup script in taskscheduler, InstallAccount parameter need to be set. Use the Action parameter equal to Uninstall if you want to remove the warmup script from taskscheduler. Use the Action parameter equal to AdminSitesOnly if you want to warmup the Central Administration Site collection |
-| `-InstallAccount` | (Optional) Need parameter InstallAccount whent you use the Action parameter equal to Install.                                                                                                                                                                                                                                                                                  |
-| `-Transcript`     | (Optional) Use the boolean Transcript parameter if you want to start Transcrit PowerShell Feature.                                                                                                                                                                                                                                                                             |
+| Action | Effect |
+|---|---|
+| `Default` | Warms up Central Administration, the web applications and all the site collections. |
+| `AdminSitesOnly` | Warms up Central Administration only. |
+| `Install` | Creates the scheduled task and the `SPSWakeUP Account` user policy. |
+| `Uninstall` | Removes the scheduled task. |
+
+`SPSWakeUp-pwsh.ps1` is started by `SPSWakeUP.ps1`. You do not need to run it yourself.
 
 ## Examples
 
-### Example 1: Wake up central admin site
-
-```powershell
-.\SPSWakeUP.ps1 -Action AdminSitesOnly
-```
-
-### Example 2: Wake up all sites
+### Warm up all the sites
 
 ```powershell
 .\SPSWakeUP.ps1
 ```
 
-### Example 3: Install script in Task Scheduler
+### Warm up Central Administration only
+
+```powershell
+.\SPSWakeUP.ps1 -Action AdminSitesOnly
+```
+
+### Install the scheduled task
 
 ```powershell
 .\SPSWakeUP.ps1 -Action Install -InstallAccount (Get-Credential)
 ```
 
-### Example 4: Uninstall script in Task Scheduler
+### Remove the scheduled task
 
 ```powershell
 .\SPSWakeUP.ps1 -Action Uninstall
 ```
 
-### Example 5: Enable Transcript
+The `SPSWakeUP Account` policy on the web applications stays in place. Remove it from Central Administration (**Manage web applications**, **User Policy**) if you do not need it any more.
+
+### Write a transcript
 
 ```powershell
-.\SPSWakeUP.ps1 -Transcript:$True
+.\SPSWakeUP.ps1 -Transcript $true
 ```
 
-## Logging
+The file `SPSWakeUP_script_<yyyy-MM-dd_H-mm>.log` is created in the script folder.
 
-The script logs the status of each request, including success or failure, and saves it to the specified log file or the default location.
+## Output
 
-## Error Handling
+For each URL, the script writes the URL, the time in seconds and the HTTP status. A summary follows with the number of URLs, the duration, the PowerShell version used, and the memory of each `w3wp.exe` process with its application pool. The same summary goes to the `SPSWakeUp` event log. See [Troubleshooting](Troubleshooting).
 
-- If a site URL is unreachable, the script will log the error and continue with the next URL.
-- Ensure the provided credentials have access to the specified SharePoint sites.
+If a URL does not answer, the script logs the error and goes on with the next URL (90 seconds timeout for each request).
 
 ## Notes
 
-- Use HTTPS URLs for secure communication.
-- If your environment only uses PowerShell 5.1, the script still works through fallback mode.
-- Test the script in a non-production environment before deploying it widely.
-
-## Support
-
-For issues or questions, please contact the script maintainer or refer to the project documentation.
+- Test the script in a non-production farm before the first install.
+- To update, replace the two scripts. The task keeps the same path, so no reinstall is needed if the folder does not change.
+- Without PowerShell 7, the script still works through the PowerShell 5.1 flow.
