@@ -9,12 +9,13 @@ on:
     paths:
       - 'scripts/**'
       - 'tests/**'
+      - 'PSScriptAnalyzerSettings.psd1'
 
 jobs:
   test:
     name: Run Pester Tests
     runs-on: windows-latest
-    
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -34,7 +35,7 @@ jobs:
           $config.TestResult.Enabled = $true
           $config.TestResult.OutputPath = './test-results.xml'
           $config.Output.Verbosity = 'Detailed'
-          
+
           Invoke-Pester -Configuration $config
 
       - name: Upload test results
@@ -55,7 +56,7 @@ jobs:
   code-quality:
     name: Code Quality Check
     runs-on: windows-latest
-    
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -68,7 +69,7 @@ jobs:
       - name: Run PSScriptAnalyzer
         shell: pwsh
         run: |
-          $results = Invoke-ScriptAnalyzer -Path ./scripts -Severity Error,Warning
+          $results = Invoke-ScriptAnalyzer -Path ./scripts -Recurse -Settings ./PSScriptAnalyzerSettings.psd1
           if ($results) {
             $results | Format-Table -AutoSize
             Write-Error "PSScriptAnalyzer found issues"

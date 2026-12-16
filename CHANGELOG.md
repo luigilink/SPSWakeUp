@@ -24,6 +24,11 @@ Offline documentation ([issue #52](https://github.com/luigilink/SPSWakeUp/issues
 - `.github\workflows\docs.yml`: builds and checks the offline documentation on pull requests
 - `release.yml`: builds and checks the offline documentation before creating the ZIP
 
+Repository configuration ([issue #62](https://github.com/luigilink/SPSWakeUp/issues/62)):
+
+- `.editorconfig`: UTF-8, LF, and BOM + CRLF for `.ps1`, `.psm1` and `.psd1`
+- `PSScriptAnalyzerSettings.psd1`: used by the CI code quality job and documented in `CONTRIBUTING.md`
+
 SPSWakeUP.ps1 ([issue #51](https://github.com/luigilink/SPSWakeUp/issues/51)):
 
 - `-LoopbackMode` parameter: `BackConnectionHostNames` (default) or `DisableLoopbackCheck` (previous behavior)
