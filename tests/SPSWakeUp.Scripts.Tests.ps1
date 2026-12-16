@@ -26,22 +26,31 @@ Describe 'Generated scripts' -ForEach @(
         $errors | Should -BeNullOrEmpty
     }
 
-    It 'Has the same parameters as the template' {
-        $names = {
+    It 'Has the same parameter declarations as the template' {
+        $declarations = {
             param($Path)
-            (Get-ScriptAst -Path $Path).ParamBlock.Parameters | ForEach-Object { $_.Name.VariablePath.UserPath }
+            (Get-ScriptAst -Path $Path).ParamBlock.Parameters | ForEach-Object { $_.Extent.Text -replace '\s+', ' ' }
         }
-        @(& $names $generated) | Should -Be @(& $names $template)
+        @(& $declarations $generated) | Should -Be @(& $declarations $template)
     }
 
-    It 'Defines every module function it calls' {
-        $moduleFunctions = Get-ChildItem -Path (Join-Path $repoRoot 'src\SPSWakeUp.Common') -Recurse -Filter '*.ps1' | ForEach-Object BaseName
+    It 'Only calls functions it defines, PowerShell commands and the known SharePoint cmdlets' {
+        $externalCommands = @(
+            'Get-CimInstance'
+            'Get-SPServer'
+            'Get-SPServiceApplication'
+            'Get-SPServiceInstance'
+            'Get-SPWebApplication'
+            'New-SPClaimsPrincipal'
+        )
         $ast = Get-ScriptAst -Path $generated
         $defined = $ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] }, $true).Name
         $called = $ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.CommandAst] }, $true) |
-            ForEach-Object { $_.GetCommandName() } | Where-Object { $_ -in $moduleFunctions } | Sort-Object -Unique
-        $missing = $called | Where-Object { $_ -notin $defined }
-        $missing | Should -BeNullOrEmpty
+            ForEach-Object { $_.GetCommandName() } | Where-Object { $_ } | Sort-Object -Unique
+        $unknown = $called | Where-Object {
+            $_ -notin $defined -and $_ -notin $externalCommands -and -not (Get-Command -Name $_ -ErrorAction SilentlyContinue)
+        }
+        $unknown | Should -BeNullOrEmpty
     }
 
     It 'Does not leave the dev-mode module import behind' {

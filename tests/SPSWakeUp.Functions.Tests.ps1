@@ -158,6 +158,12 @@ Describe 'BackConnectionHostNames' {
 
         BeforeEach {
             Reset-SPSUrlDiscoveryState
+            $script:savedComputerName = $env:COMPUTERNAME
+            $env:COMPUTERNAME = 'SP01'
+        }
+
+        AfterEach {
+            $env:COMPUTERNAME = $script:savedComputerName
         }
 
         It 'Does not change the registry with -WhatIf' {
@@ -172,7 +178,7 @@ Describe 'BackConnectionHostNames' {
         }
 
         It 'Strips ports, local names and duplicates with the BackConnectionHostNames mode' {
-            Set-SPSLoopbackCheck -Mode 'BackConnectionHostNames' -HostName 'a.contoso.com:8080', 'A.contoso.com', $env:COMPUTERNAME, ''
+            Set-SPSLoopbackCheck -Mode 'BackConnectionHostNames' -HostName 'a.contoso.com:8080', 'A.contoso.com', 'sp01', ''
             Should -Invoke Add-SPSBackConnectionHostName -ModuleName $module -Times 1 -Exactly -ParameterFilter {
                 @($HostName).Count -eq 1 -and $HostName[0] -eq 'a.contoso.com'
             }
@@ -294,6 +300,7 @@ Describe 'Set-SPSProxySetting' {
     It 'Disables the proxy without touching the registry with -WhatIf' {
         Set-SPSProxySetting -Action 'Disable' -WhatIf
         Should -Invoke Set-ItemProperty -ModuleName $module -Times 0 -Exactly
+        Should -Invoke Remove-ItemProperty -ModuleName $module -Times 0 -Exactly
     }
 
     It 'Disables the proxy' {
