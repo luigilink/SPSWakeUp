@@ -15,6 +15,7 @@ Wiki Documentation in repository - Add:
 - wiki\Install-without-Internet.md
 - wiki\Release-Process.md
 - wiki\Legacy-versions.md
+- wiki\_Sidebar.md: navigation sidebar for the GitHub wiki (issue [#54](https://github.com/luigilink/SPSWakeUp/issues/54))
 
 ### Changed
 
