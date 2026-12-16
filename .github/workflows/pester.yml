@@ -11,6 +11,13 @@ on:
       - 'tests/**'
       - 'PSScriptAnalyzerSettings.psd1'
 
+# The "Publish Test Results" step creates a check run, which requires write
+# access to checks.
+permissions:
+  contents: read
+  checks: write
+  pull-requests: write
+
 jobs:
   test:
     name: Run Pester Tests
@@ -52,6 +59,34 @@ jobs:
           files: |
             test-results.xml
           check_name: Pester Test Results
+
+  test-ps51:
+    name: Run Pester Tests (Windows PowerShell 5.1)
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      # SPSWakeUp runs under Windows PowerShell 5.1 in production, a pwsh-only
+      # test pass can miss 5.1 incompatibilities.
+      - name: Install Pester (Windows PowerShell 5.1)
+        shell: powershell
+        run: |
+          Install-Module -Name Pester -MinimumVersion 5.3.0 -Force -SkipPublisherCheck -Scope CurrentUser
+
+      - name: Run Pester Tests (Windows PowerShell 5.1)
+        shell: powershell
+        run: |
+          $psv = $PSVersionTable.PSVersion
+          Write-Host "PowerShell edition: $($PSVersionTable.PSEdition) $psv"
+          if ($psv.Major -ne 5) { throw "Expected Windows PowerShell 5.1, got $psv" }
+          Import-Module Pester -MinimumVersion 5.3.0 -Force
+          $config = New-PesterConfiguration
+          $config.Run.Path = './tests'
+          $config.Run.Exit = $true
+          $config.Output.Verbosity = 'Detailed'
+          Invoke-Pester -Configuration $config
 
   code-quality:
     name: Code Quality Check
