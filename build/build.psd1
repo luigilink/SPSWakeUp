@@ -4,7 +4,7 @@
     ScriptVersion = '5.1.0'
 
     # Functions embedded in each generated script (private dependencies included).
-    # build.ps1 fails if a call to a module function is missing from the list.
+    # build\build.ps1 fails if a call to a module function is missing from the list.
     Scripts = @{
         'SPSWakeUP.ps1'      = @(
             'Add-SPSBackConnectionHostName'

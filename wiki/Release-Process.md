@@ -4,7 +4,7 @@ This page documents how to ship a new version of SPSWakeUp. There are two releas
 
 | Channel | Tag | Workflow | Published | Version |
 |---|---|---|---|---|
-| Scripts | `vX.Y.Z` | `release-script.yml` | GitHub release (ZIP) and `SPSWakeUP` / `SPSWakeUp-pwsh` on the PowerShell Gallery | `ScriptVersion` in `build.psd1` |
+| Scripts | `vX.Y.Z` | `release-script.yml` | GitHub release (ZIP) and `SPSWakeUP` / `SPSWakeUp-pwsh` on the PowerShell Gallery | `ScriptVersion` in `build/build.psd1` |
 | Module | `module-vX.Y.Z` | `release-module.yml` | GitHub release and `SPSWakeUp-Module` on the PowerShell Gallery | `ModuleVersion` in `src/SPSWakeUp.Common/SPSWakeUp.Common.psd1` |
 
 ## Versioning policy
@@ -21,7 +21,7 @@ SPSWakeUp follows [Semantic Versioning 2.0](https://semver.org/spec/v2.0.0.html)
 
 ### 1. Bump the version
 
-The version is written **once**, as `ScriptVersion` in `build.psd1`. `build.ps1` writes it in both scripts (`.VERSION` in the `PSScriptInfo` block, `Version:` in the notes and `$spsWakeupVersion`).
+The version is written **once**, as `ScriptVersion` in `build/build.psd1`. `build.ps1` writes it in both scripts (`.VERSION` in the `PSScriptInfo` block, `Version:` in the notes and `$spsWakeupVersion`).
 
 ### 2. Update `CHANGELOG.md`
 
@@ -35,7 +35,7 @@ Move the `[Unreleased]` block to a dated section for the version being released 
 
 ```powershell
 Invoke-Pester -Path .\tests
-./build.ps1
+./build/build.ps1
 Invoke-ScriptAnalyzer -Path .\dist
 ```
 
@@ -61,7 +61,7 @@ git push origin vX.Y.Z
 
 The `release-script.yml` workflow runs. It:
 
-1. Checks that the tag matches `ScriptVersion` in `build.psd1`.
+1. Checks that the tag matches `ScriptVersion` in `build/build.psd1`.
 2. Builds the two scripts with `build.ps1` in `dist/`.
 3. Builds the offline documentation from `wiki/` with pandoc (`README.html` and `docs/` in `dist/`) and checks its links.
 4. Packages the content of `dist/` in `SPSWakeUp-vX.Y.Z.zip`.

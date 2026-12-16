@@ -9,8 +9,7 @@ on:
     paths:
       - 'wiki/**'
       - 'src/**'
-      - 'build.ps1'
-      - 'build.psd1'
+      - 'build/**'
       - '.github/offline-docs/**'
       - '.github/scripts/*-offline-docs.*'
       - '.github/workflows/docs.yml'
@@ -34,7 +33,7 @@ jobs:
 
       - name: Build the scripts
         shell: pwsh
-        run: ./build.ps1
+        run: ./build/build.ps1
 
       - name: Build offline documentation
         run: .github/scripts/build-offline-docs.sh dist "${{ github.sha }}"

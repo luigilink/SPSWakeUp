@@ -36,6 +36,6 @@ feature request, documentation request, improvement request) and fill in as much
 - The code lives in the `src\SPSWakeUp.Common` module, one function per file (`Public` and `Private`).
   `src\Scripts` holds the templates of the two scripts: `SPSWakeUP.ps1` orchestrates the run and
   `SPSWakeUp-pwsh.ps1` is the PowerShell 7 worker.
-- Do not edit the generated scripts. Run `.\build.ps1` to build them in `dist\` (not committed). See [Repository and Build](https://github.com/luigilink/SPSWakeUp/wiki/Repository-and-Build).
+- Do not edit the generated scripts. Run `.\build\build.ps1` to build them in `dist\` (not committed). See [Repository and Build](https://github.com/luigilink/SPSWakeUp/wiki/Repository-and-Build).
 - Follow `.editorconfig`: UTF-8 with BOM and CRLF for `.ps1`, `.psm1` and `.psd1`, LF for the other files.
-- The version of the scripts is `ScriptVersion` in `build.psd1`, the version of the module is `ModuleVersion` in its manifest; see the [Release process](https://github.com/luigilink/SPSWakeUp/wiki/Release-Process).
+- The version of the scripts is `ScriptVersion` in `build/build.psd1`, the version of the module is `ModuleVersion` in its manifest; see the [Release process](https://github.com/luigilink/SPSWakeUp/wiki/Release-Process).

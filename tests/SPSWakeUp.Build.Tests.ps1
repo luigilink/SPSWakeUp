@@ -1,8 +1,8 @@
 ﻿BeforeAll {
     $script:repoRoot = Split-Path -Path $PSScriptRoot -Parent
     $script:outputPath = Join-Path -Path $TestDrive -ChildPath 'dist'
-    $script:version = (Import-PowerShellDataFile -Path (Join-Path $repoRoot 'build.psd1')).ScriptVersion
-    $script:buildScript = Join-Path -Path $repoRoot -ChildPath 'build.ps1'
+    $script:version = (Import-PowerShellDataFile -Path (Join-Path $repoRoot 'build/build.psd1')).ScriptVersion
+    $script:buildScript = Join-Path -Path $repoRoot -ChildPath 'build/build.ps1'
     & $buildScript -OutputPath $outputPath | Out-Null
 }
 
@@ -55,7 +55,7 @@ Describe 'build.ps1' {
         @{ Name = 'SPSWakeUP.ps1' }
         @{ Name = 'SPSWakeUp-pwsh.ps1' }
     ) {
-        $config = Import-PowerShellDataFile -Path (Join-Path $repoRoot 'build.psd1')
+        $config = Import-PowerShellDataFile -Path (Join-Path $repoRoot 'build/build.psd1')
         $ast = [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $outputPath $Name), [ref] $null, [ref] $null)
         $defined = $ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] }, $true).Name
         $defined | Sort-Object | Should -Be ($config.Scripts[$Name] | Sort-Object)
@@ -64,10 +64,11 @@ Describe 'build.ps1' {
     It 'fails when a called module function is not listed' {
         $fakeRoot = Join-Path -Path $TestDrive -ChildPath 'repo'
         Copy-Item -Path (Join-Path $repoRoot 'src') -Destination (Join-Path $fakeRoot 'src') -Recurse
-        Copy-Item -Path $buildScript -Destination $fakeRoot
-        $config = Get-Content -Path (Join-Path $repoRoot 'build.psd1') -Raw
-        Set-Content -Path (Join-Path $fakeRoot 'build.psd1') -Value ($config -replace "(?m)^\s+'Clear-SPSLog'\r?\n", '')
-        { & (Join-Path $fakeRoot 'build.ps1') -OutputPath (Join-Path $fakeRoot 'dist') } | Should -Throw '*Clear-SPSLog*'
+        New-Item -Path (Join-Path $fakeRoot 'build') -ItemType Directory | Out-Null
+        Copy-Item -Path $buildScript -Destination (Join-Path $fakeRoot 'build')
+        $config = Get-Content -Path (Join-Path $repoRoot 'build/build.psd1') -Raw
+        Set-Content -Path (Join-Path $fakeRoot 'build/build.psd1') -Value ($config -replace "(?m)^\s+'Clear-SPSLog'\r?\n", '')
+        { & (Join-Path $fakeRoot 'build/build.ps1') -OutputPath (Join-Path $fakeRoot 'dist') } | Should -Throw '*Clear-SPSLog*'
     }
 }
 

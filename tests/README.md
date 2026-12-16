@@ -49,5 +49,5 @@ Invoke-Pester -Configuration $config
 When a function is added or changed in `src\SPSWakeUp.Common`:
 
 1. Add or update its tests in `SPSWakeUp.Functions.Tests.ps1`.
-2. Add the function to the lists in `build.psd1` if a script calls it.
+2. Add the function to the lists in `build/build.psd1` if a script calls it.
 3. Run the whole suite before opening the pull request.

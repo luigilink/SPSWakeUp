@@ -13,7 +13,7 @@ SPSWakeUp is a PowerShell script that warms up SharePoint on-premises servers. I
 ## Rules of the repository
 
 - No customer, server or account data in code, tests or documentation. Fixtures use `contoso`.
-- Do not edit generated scripts. A function called by a script must be in its list in `build.psd1`.
+- Do not edit generated scripts. A function called by a script must be in its list in `build/build.psd1`.
 - Documentation is in English and lives in `wiki/`. Code comments are kept short.
 
 ## Do not comment on

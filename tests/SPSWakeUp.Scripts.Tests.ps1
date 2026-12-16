@@ -2,7 +2,7 @@
     $script:repoRoot = Split-Path -Path $PSScriptRoot -Parent
     $script:distPath = Join-Path -Path $TestDrive -ChildPath 'dist'
     $script:templatePath = Join-Path -Path $repoRoot -ChildPath 'src\Scripts'
-    & (Join-Path -Path $repoRoot -ChildPath 'build.ps1') -OutputPath $distPath | Out-Null
+    & (Join-Path -Path $repoRoot -ChildPath 'build/build.ps1') -OutputPath $distPath | Out-Null
 
     function script:Get-ScriptAst {
         param([string] $Path)
