@@ -29,6 +29,11 @@ Repository configuration ([issue #62](https://github.com/luigilink/SPSWakeUp/iss
 - `.editorconfig`: UTF-8, LF, and BOM + CRLF for `.ps1`, `.psm1` and `.psd1`
 - `PSScriptAnalyzerSettings.psd1`: used by the CI code quality job and documented in `CONTRIBUTING.md`
 
+Repository configuration ([issue #63](https://github.com/luigilink/SPSWakeUp/issues/63)):
+
+- `pester.yml`: new `test-ps51` job that runs the Pester tests under Windows PowerShell 5.1, and a `permissions` block for the test results check run
+- `pester.yml` also runs when the workflow file changes
+
 SPSWakeUP.ps1 ([issue #51](https://github.com/luigilink/SPSWakeUp/issues/51)):
 
 - `-LoopbackMode` parameter: `BackConnectionHostNames` (default) or `DisableLoopbackCheck` (previous behavior)
