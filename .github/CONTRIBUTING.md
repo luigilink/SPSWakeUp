@@ -23,7 +23,7 @@ feature request, documentation request, improvement request) and fill in as much
 
    ```powershell
    Invoke-Pester -Path .\tests
-   Invoke-ScriptAnalyzer -Path .\scripts -Recurse -Settings .\PSScriptAnalyzerSettings.psd1
+   Invoke-ScriptAnalyzer -Path .\src -Recurse -Settings .\PSScriptAnalyzerSettings.psd1
    ```
 
 4. Add an entry to `CHANGELOG.md` describing what changed and how it affects users.
@@ -33,7 +33,9 @@ feature request, documentation request, improvement request) and fill in as much
 ## Coding conventions
 
 - Target Windows PowerShell 5.1+ and follow the existing SPS* toolkit style.
-- The scripts live in `scripts/`: `SPSWakeUP.ps1` orchestrates the run and `SPSWakeUp-pwsh.ps1` is
-  the PowerShell 7 worker.
+- The code lives in the `src\SPSWakeUp.Common` module, one function per file (`Public` and `Private`).
+  `src\Scripts` holds the templates of the two scripts: `SPSWakeUP.ps1` orchestrates the run and
+  `SPSWakeUp-pwsh.ps1` is the PowerShell 7 worker.
+- Do not edit the generated scripts. Run `.\build.ps1` to build them in `dist\` (not committed).
 - Follow `.editorconfig`: UTF-8 with BOM and CRLF for `.ps1`, `.psm1` and `.psd1`, LF for the other files.
-- The version is written in both scripts; see the [Release process](https://github.com/luigilink/SPSWakeUp/wiki/Release-Process).
+- The version is set once, in the module manifest; see the [Release process](https://github.com/luigilink/SPSWakeUp/wiki/Release-Process).

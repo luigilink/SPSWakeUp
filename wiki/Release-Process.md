@@ -16,10 +16,7 @@ SPSWakeUp follows [Semantic Versioning 2.0](https://semver.org/spec/v2.0.0.html)
 
 ### 1. Bump the version
 
-The version is written in **both** scripts:
-
-- `scripts/SPSWakeUP.ps1`: `.VERSION` in the `PSScriptInfo` block, `Version:` in the notes and `$spsWakeupVersion`;
-- `scripts/SPSWakeUp-pwsh.ps1`: `.VERSION` in the `PSScriptInfo` block and `$spsWakeupVersion`.
+The version is written **once**, in `ModuleVersion` of `src/SPSWakeUp.Common/SPSWakeUp.Common.psd1`. `build.ps1` writes it in both scripts (`.VERSION` in the `PSScriptInfo` block, `Version:` in the notes and `$spsWakeupVersion`).
 
 ### 2. Update `CHANGELOG.md`
 
@@ -58,10 +55,11 @@ git push origin vX.Y.Z
 
 The `release.yml` workflow runs. It:
 
-1. Builds the offline documentation from `wiki/` with pandoc (`README.html` and `docs/` in `scripts/`) and checks its links.
-2. Packages the content of `scripts/` in `SPSWakeUp-vX.Y.Z.zip`.
-3. Publishes a GitHub release with `RELEASE-NOTES.md` as the body, and attaches the ZIP and `LICENSE`.
-4. Publishes `SPSWakeUP.ps1` and `SPSWakeUp-pwsh.ps1` to the PowerShell Gallery with `Publish-Script`.
+1. Builds the two scripts with `build.ps1` in `dist/`.
+2. Builds the offline documentation from `wiki/` with pandoc (`README.html` and `docs/` in `dist/`) and checks its links.
+3. Packages the content of `dist/` in `SPSWakeUp-vX.Y.Z.zip`.
+4. Publishes a GitHub release with `RELEASE-NOTES.md` as the body, and attaches the ZIP and `LICENSE`.
+5. Publishes `SPSWakeUP.ps1` and `SPSWakeUp-pwsh.ps1` to the PowerShell Gallery with `Publish-Script`.
 
 ### 7. Verify
 

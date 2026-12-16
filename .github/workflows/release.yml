@@ -16,19 +16,23 @@ jobs:
       - name: Checkout code
         id: checkout_code
         uses: actions/checkout@v7
-      # Generate the offline documentation from wiki/ into scripts/ (README.html and docs/) so that it ships in the ZIP
+      # Generate the two scripts from src/ into dist/
+      - name: Build the scripts
+        run: ./build.ps1
+        shell: pwsh
+      # Generate the offline documentation from wiki/ into dist/ (README.html and docs/) so that it ships in the ZIP
       - name: Build offline documentation
         run: |
           sudo apt-get update
           sudo apt-get install -y pandoc
-          .github/scripts/build-offline-docs.sh scripts "${{ github.ref_name }}"
-          python3 .github/scripts/check-offline-docs.py scripts wiki
+          .github/scripts/build-offline-docs.sh dist "${{ github.ref_name }}"
+          python3 .github/scripts/check-offline-docs.py dist wiki
         shell: bash
       # Create a ZIP file with project name and tag version
       - name: Create ZIP file of scripts
         run: |
           zip_name="SPSWakeUp-${{ github.ref_name }}.zip"
-          ( cd scripts && zip -r "../$zip_name" . )
+          ( cd dist && zip -r "../$zip_name" . )
         shell: bash
       # Create Release with tag version
       - name: Create GitHub Release
@@ -47,6 +51,6 @@ jobs:
       - name: Publish to PowerShell Gallery
         id: publish_psgallery
         run: |
-          Publish-Script -Path "./scripts/SPSWakeUP.ps1" -NuGetApiKey ${{ secrets.PSGALLERYKEY }} -Repository PSGallery -Force -Verbose
-          Publish-Script -Path "./scripts/SPSWakeUp-pwsh.ps1" -NuGetApiKey ${{ secrets.PSGALLERYKEY }} -Repository PSGallery -Force -Verbose
+          Publish-Script -Path "./dist/SPSWakeUP.ps1" -NuGetApiKey ${{ secrets.PSGALLERYKEY }} -Repository PSGallery -Force -Verbose
+          Publish-Script -Path "./dist/SPSWakeUp-pwsh.ps1" -NuGetApiKey ${{ secrets.PSGALLERYKEY }} -Repository PSGallery -Force -Verbose
         shell: pwsh

@@ -11,7 +11,7 @@ set -euo pipefail
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 wiki_dir="$repo_root/wiki"
 assets_dir="$repo_root/.github/offline-docs"
-package_dir="${1:-$repo_root/scripts}"
+package_dir="${1:-$repo_root/dist}"
 version="${2:-dev}"
 out_dir="$package_dir/docs"
 
