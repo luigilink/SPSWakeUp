@@ -103,6 +103,6 @@ The task starts the script from its folder. Do not move the folder after the ins
 
 ## Logs and cleanup
 
-- Transcript files `SPSWakeUP_script_<date>.log` are written in the script folder when `-Transcript $true` is used. At the end of such a run, the `.log` files of the folder older than 30 days are deleted.
+- Transcript files `SPSWakeUP_script_<date>.log` (launcher) and `SPSWakeUP-pwsh_<date>.log` (PowerShell 7 worker, which has its own transcript) are written in the script folder when `-Transcript $true` is used. At the end of such a run, the `.log` files of the folder older than 30 days are deleted.
 - The proxy settings are saved in `SPSWakeUP_proxy_backup.json` during the run.
 - Events go to the `SPSWakeUp` event log.

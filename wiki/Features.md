@@ -36,6 +36,6 @@ See [Prerequisites](Prerequisites#what-spswakeup-changes-on-the-server) for the 
 
 - **Event log**: a dedicated `SPSWakeUp` Windows event log, with a source for each step.
 - **Memory report**: after the warm-up, the memory used by each `w3wp.exe` process is reported with its application pool name.
-- **Transcript**: optional PowerShell transcript in the script folder. The `.log` files older than 30 days are deleted at the end of a transcript run.
+- **Transcript**: optional PowerShell transcript in the script folder (one log for the launcher, one for the PowerShell 7 worker). The `.log` files older than 30 days are deleted at the end of a transcript run.
 
 See [Troubleshooting](Troubleshooting).
