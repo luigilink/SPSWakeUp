@@ -132,6 +132,12 @@ catch {
     Exit 1
 }
 
+# Validate the Admin URLs before changing the proxy settings
+if ($Action -eq 'AdminSitesOnly' -and @($jsonData.AdminUrls | Where-Object { -not [string]::IsNullOrWhiteSpace($_) }).Count -eq 0) {
+    Write-Warning 'No Admin URLs found in JSON file. Exiting.'
+    Exit 1
+}
+
 # Backup and disable proxy settings
 Set-SPSProxySetting -Action 'Backup' -BackupFile "$PSScriptRoot\SPSWakeUP_proxy_backup.json"
 Set-SPSProxySetting -Action 'Disable'
@@ -143,11 +149,6 @@ switch ($Action) {
     'AdminSitesOnly' {
         $adminUrls = @($jsonData.AdminUrls | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
 
-        if ($adminUrls.Count -eq 0) {
-            Write-Warning 'No Admin URLs found in JSON file. Exiting.'
-            Exit 1
-        }
-
         Invoke-SPSAdminWarmUp -AdminUrls $adminUrls
     }
 
@@ -158,6 +159,11 @@ switch ($Action) {
         $adminUrls   = @($jsonData.AdminUrls | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
         $siteUrls    = @($jsonData.SiteUrls  | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
         $hostEntries = @($jsonData.HostEntries | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | Select-Object -Unique)
+        $invalidHostEntries = @($hostEntries | Where-Object { $_ -notmatch '^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?(:\d+)?$' })
+        foreach ($invalidHostEntry in $invalidHostEntries) {
+            Write-Warning "Invalid host name ignored in JSON file: $invalidHostEntry"
+        }
+        $hostEntries = @($hostEntries | Where-Object { $_ -notin $invalidHostEntries })
         $authUrl     = $jsonData.AuthUrl
         $throttle    = if ($jsonData.ThrottleLimit -gt 0) { [int]$jsonData.ThrottleLimit } else { 4 }
 

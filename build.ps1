@@ -34,6 +34,7 @@ function ConvertTo-Text {
 if (-not (Test-Path -Path $OutputPath)) {
     New-Item -Path $OutputPath -ItemType Directory | Out-Null
 }
+$OutputPath = (Resolve-Path -Path $OutputPath).ProviderPath
 
 $utf8Bom = New-Object -TypeName System.Text.UTF8Encoding -ArgumentList $true
 

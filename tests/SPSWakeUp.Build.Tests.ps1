@@ -12,6 +12,17 @@ Describe 'build.ps1' {
         Join-Path $outputPath 'SPSWakeUp-pwsh.ps1' | Should -Exist
     }
 
+    It 'accepts a relative output path' {
+        Push-Location -Path $TestDrive
+        try {
+            & $buildScript -OutputPath '.\relative' | Out-Null
+            Join-Path $TestDrive 'relative\SPSWakeUP.ps1' | Should -Exist
+        }
+        finally {
+            Pop-Location
+        }
+    }
+
     It 'writes UTF-8 with BOM and CRLF' {
         foreach ($name in 'SPSWakeUP.ps1', 'SPSWakeUp-pwsh.ps1') {
             $bytes = [System.IO.File]::ReadAllBytes((Join-Path $outputPath $name))

@@ -131,7 +131,9 @@ if (-NOT ([Security.Principal.WindowsPrincipal] [Security.Principal.WindowsIdent
 }
 
 # Setting power management plan to High Performance"
-Start-Process -FilePath "$env:SystemRoot\system32\powercfg.exe" -ArgumentList '/s 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c' -NoNewWindow
+if ($PSCmdlet.ShouldProcess('Power plan', 'Set High Performance')) {
+    Start-Process -FilePath "$env:SystemRoot\system32\powercfg.exe" -ArgumentList '/s 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c' -NoNewWindow
+}
 
 # Start Transcript parameter is equal to True
 if ($Transcript) {
@@ -201,7 +203,7 @@ switch ($Action) {
             # Initialize variables
             $scriptFullPath = Join-Path -Path $PSScriptRoot -ChildPath 'SPSWakeUP.ps1'
             # Add SPSWakeup script in a new scheduled Task
-            Install-SPSWakeUP -Path $scriptFullPath -InstallAccount $InstallAccount
+            Install-SPSWakeUP -Path $scriptFullPath -InstallAccount $InstallAccount -WhatIf:$WhatIfPreference
         }
     }
     'AdminSitesOnly' {

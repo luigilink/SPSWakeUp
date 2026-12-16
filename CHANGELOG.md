@@ -24,6 +24,8 @@ Build script ([issue #72](https://github.com/luigilink/SPSWakeUp/issues/72)):
 - The version is read from the module manifest and written in the PSScriptInfo block, the help and `$spsWakeupVersion`
 - `tests\SPSWakeUp.Build.Tests.ps1`: tests of the generated scripts (encoding, version, embedded functions, missing function)
 - `dist\` is ignored by git
+- `-WhatIf` is honored for the power plan and for `Install-SPSWakeUP` in `SPSWakeUP.ps1`
+- `SPSWakeUp-pwsh.ps1` checks the Admin URLs before disabling the proxy settings and ignores invalid host names of the JSON file
 
 ## [5.1.0] - 2026-12-16
 

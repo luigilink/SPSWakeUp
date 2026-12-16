@@ -1,5 +1,5 @@
 ﻿function Install-SPSWakeUP {
-    [CmdletBinding()]
+    [CmdletBinding(SupportsShouldProcess)]
     param
     (
         [Parameter(Mandatory = $true)]
@@ -27,15 +27,17 @@
     }
     else {
         Write-Output "Account `"$UserName`" is valid. Adding SPSWakeUp script in Task Scheduler Service ..."
-        # 1. Add SPSWakeup script in a new scheduled Task
-        Add-SPSSheduledTask -ExecuteAsCredential $InstallAccount -ActionArguments $ActionArguments
+        if ($PSCmdlet.ShouldProcess($Path, 'Register the scheduled task and grant read access in the User Policies')) {
+            # 1. Add SPSWakeup script in a new scheduled Task
+            Add-SPSSheduledTask -ExecuteAsCredential $InstallAccount -ActionArguments $ActionArguments
 
-        # 2. Get All Web Applications Urls
-        $getSPWebApps = Get-SPSWebAppUrl
+            # 2. Get All Web Applications Urls
+            $getSPWebApps = Get-SPSWebAppUrl
 
-        # 3. Add read access for Warmup User account in User Policies settings
-        if ($null -ne $getSPWebApps) {
-            Add-SPSUserPolicy -Urls $getSPWebApps -UserName $UserName
+            # 3. Add read access for Warmup User account in User Policies settings
+            if ($null -ne $getSPWebApps) {
+                Add-SPSUserPolicy -Urls $getSPWebApps -UserName $UserName
+            }
         }
     }
     # Remove variables
